@@ -18,7 +18,7 @@
 #define MCUCONF_H
 
 /*
- * SN32F24x drivers configuration.
+ * SN32F24xB drivers configuration.
  * The following settings override the default settings present in
  * the various device driver implementation headers.
  * Note that the settings for each driver only have effect if the whole
@@ -31,8 +31,8 @@
  * 0...3        Lowest...Highest.
  */
 
-#define SN32F24x_MCUCONF
-
+#define SN32F24xB_MCUCONF
+#define PLATFORM_MCUCONF
 /*
  * HAL driver system settings.
  */
@@ -68,21 +68,5 @@
 #define AHB_PRESCALAR 0
 #define CLKOUT_SEL_VAL 0x0
 #define CLKOUT_PRESCALAR 0x0
-
-/*----------------------------------------------------------------------------
-  DEFINES
- *----------------------------------------------------------------------------*/
-#define IHRC48 0
-#define ILRC 1
-
-/*----------------------------------------------------------------------------
-  Define clocks
- *----------------------------------------------------------------------------*/
-//#define __IHRC48_FREQ (48000000UL)
-//#define __ILRC_FREQ (32000UL)
-
-// #endif /* _MCUCONF_H_ */
-
-#define PLATFORM_MCUCONF
 
 #endif /* MCUCONF_H */

@@ -12,3 +12,9 @@ packages; their license texts are preserved both inside the wheels and here.
 See docs/LICENSING.md and the project-file inventory for the outstanding explicit
 grant for unmarked project additions. No permission to redistribute Keychron
 stock machine code is asserted; none is included.
+
+The Windows wheels include HIDAPI core 0.15.0. Its Alan Ott / Signal 11
+copyright and license alternatives are included in hidapi-core; the separate
+cython-hidapi wrapper notices are in hidapi. The existing BSD alternative
+permits binary redistribution with these notices. No third-party license is
+replaced by a project license.

@@ -871,7 +871,7 @@
       "explicit_notice": false,
       "recommendation_if_unmarked": "GPL-2.0-or-later",
       "scope": "new public documentation",
-      "sha256": "133f5ff6dbedd8dcca6ac9173a24a6e5a2c1162dde2eca025a6e8740318f40c4"
+      "sha256": "20d9d924a32c734274afe1c85ebffa15a03a8604b72bbaf5cc4b42ab3c32ba09"
     }
   ],
   "inventory_license_recommendation": "GPL-2.0-or-later; owner confirmation pending. Inventory itself is own documentation; no self-referential digest."

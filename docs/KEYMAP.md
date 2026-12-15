@@ -12,6 +12,8 @@ Mac-specific commands have not been tested on their target OS by this project.
 | Choose Bluetooth host 1–3 | Fn+1 / Fn+2 / Fn+3 |
 | Pair selected host | Hold the corresponding Fn+1/2/3 for about 3 seconds |
 | Battery status class | Fn+B in Bluetooth |
+| Standard Print Screen (including Mac) | Fn+Print Screen |
+| Scroll Lock | Fn+assistant key |
 | Load profile 1–4 | Fn+4 / Fn+5 / Fn+6 / Fn+7 |
 | Save profile 1–4 | Fn+Shift+4 / 5 / 6 / 7, then release **all** keys; Cable/USB only |
 | Next RGB effect | Dedicated light key, on release, when unlocked |

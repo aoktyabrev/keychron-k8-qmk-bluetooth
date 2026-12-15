@@ -10,21 +10,15 @@ of first implementation or worldwide uniqueness.
 No new functionality or repeated long hardware qualification is required for
 this release. [Known limitations](KNOWN_LIMITATIONS.md) remain explicit.
 
-Before publication:
+Local publication preparation is complete: cleaned source history, exact
+Contrib source mapping, complete corresponding-source package, explicit owner
+license grant, reviewed release assets and unchanged binary provenance.
 
-1. Resolve the public-history/content policy without changing existing tags or
-   rewriting local/upstream history. Removing a file only from the tip does not
-   remove its historical objects.
-2. Make the exact required local ChibiOS-Contrib changes available in reviewed
-   public source, and verify source transport/recursive checkout as applicable.
-3. Complete the per-component license scope and corresponding-source package.
-4. Filter release assets: original BIN, checksums, reviewed host tools, English
-   user documentation and corresponding source. Keep private logs, development
-   instructions, proprietary images/disassembly and original debug ELF private.
-5. Record exact source/binary provenance. A beta release label will not change
-   the image's embedded version or establish byte-identical reproducibility.
-6. Publish only after separate authorization; no push, release or visibility
-   change is part of preparation.
+Next: create the empty Contrib repository, push Contrib main followed by this
+project's main and beta tag only after owner authorization, then verify remote
+SHAs and a genuine network recursive checkout. Remote creation, visibility
+changes and release publication are separate owner actions. No firmware build
+or additional hardware test is needed for this packaging step.
 
 ## Future functional work, outside this release
 

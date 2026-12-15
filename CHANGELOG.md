@@ -3,6 +3,7 @@
 ## v1.0.0-beta.1 — publication candidate
 
 - Public source, dependency provenance, documentation and source distribution.
+- Explicit owner-approved GPL-2.0-or-later scope and SPDX sidecars; inherited licenses and production source bytes retained.
 - Firmware payload is the unchanged hardware-accepted v0.7.1-alpha image.
 - No functional changes, rebuild or new hardware tests in release preparation.
 

@@ -1,60 +1,67 @@
-# License scope and source distribution
+# License scope and corresponding source
 
-This inventory preserves per-file license scope; it is not blanket relicensing.
 Original copyright notices and per-file licenses remain authoritative. The
-upstream root [LICENSE](../LICENSE) is preserved unchanged.
+upstream root [LICENSE](../LICENSE) is preserved unchanged. The project does
+not apply a blanket license to third-party dependencies.
 
-## Components
+## Owner-authored additions
 
-| Component | Pinned-source licensing evidence | Distribution consequence |
-|---|---|---|
-| QMK/SonixQMK firmware core and inherited OpenRGB code | GPL-2.0-or-later notices in core files and `quantum/openrgb.c`; root GPLv2 text | Preserve notices. The later-version option matters when combining with the RTOS. |
-| ChibiOS/RT at the recorded pin | GPLv3 in `lib/chibios/os/rt/include/ch.h` and `lib/chibios/license.txt` | The combined ARM firmware must be distributed on a GPLv3-compatible basis with corresponding source. It must not be advertised as GPLv2-only. |
-| ChibiOS HAL and Contrib SN32 USB implementation | Apache-2.0 per-file notices, including `hal_usb_lld.c` | Keep notices, license text and applicable modification notices. Apache-2.0 is compatible with GPLv3, not GPLv2-only. |
-| ARM/SONiX CMSIS header at the pin | Distribution permission and disclaimer in `SN32F240B.h` | Preserve the original notice and any required identification of modifications. Do not replace it with a project-wide SPDX label. |
-| printf | MIT notice in `lib/printf/LICENSE` | Preserve copyright, permission and disclaimer. |
-| GoogleTest | BSD-3-Clause in `lib/googletest/LICENSE` | Test dependency; preserve its notices in distributed source. Not linked into the production ARM image. |
-| LUFA and V-USB | Their original license files/headers | Retained upstream source for other targets; not linked into this ARM image. Do not relabel them with the ARM aggregate license. |
-| GCC runtime / newlib | Toolchain notices and runtime exceptions, as applicable to actually linked objects | Retain the applicable runtime/library notices in the final inventory. The linked-object map, not an installed package name alone, determines inclusion. |
-| New project firmware, utilities and tests | Many carry GPL-2.0-or-later notices; some files have no explicit file-level notice | An explicit release-scope licensing decision for unmarked additions remains required. Absence of a header is not automatically absence of permission, but must not be silently interpreted as a compatible grant. |
+The copyright owner approved **GPL-2.0-or-later** on 2026-12-15 for the owner's
+files without an existing license notice. The precise scope, exclusions and
+copyright statement are in [OWNER_GRANT.md](../LICENSES/OWNER_GRANT.md) and
+[PROJECT_FILE_INVENTORY.json](../LICENSES/PROJECT_FILE_INVENTORY.json).
+Previously licensed files retain their existing notices.
 
-QMK's [hardware guidelines](https://github.com/qmk/qmk_firmware/blob/master/docs/hardware_keyboard_guidelines.md)
-describe the GPLv3 requirement for distributed ARM binaries. See also
-[ChibiOS licensing](https://chibios.org/dokuwiki/doku.php?id=chibios:licensing:start)
-and the [Apache compatibility explanation](https://apache.org/licenses/GPL-compatibility.html).
-License copies are in [LICENSES](../LICENSES/README.md); they do not by themselves
-resolve the scope of previously unmarked project additions.
+SPDX declarations are stored in adjacent `.license` files to preserve accepted
+production source bytes and valid JSON/build input formats. This is a supported
+[REUSE sidecar convention](https://reuse.software/spec-3.3/#comment-headers),
+including for commentable files; it is not a claim that this legacy repository
+has passed a whole-repository REUSE compliance audit.
 
-## Corresponding source
+Three linker scripts already identify Apache-2.0 and Giovanni Di Sirio. They
+were excluded from the owner grant and remain unchanged. Two mechanical QMK
+generated reference headers are provenance evidence, not independently authored
+project code; no new license or copyright ownership is asserted for them.
+Their generators and source keyboard data retain their original terms.
 
-Before the binary is published, recipients must be able to obtain the complete
-corresponding source for that image, including the exact local SN32 USB changes,
-needed headers/libraries, linker scripts, configuration and build scripts.
-An inaccessible submodule pin, a source archive that omits required libraries,
-or a link to a different upstream revision does not meet this preparation gate.
+## Component licenses
 
-The prepared source archive identifies the recorded firmware source, every required
-submodule revision, the production flags and toolchain. Document provenance
-limits and do not promise byte-identical rebuilds without evidence. A complete reviewed source archive accompanies the proposed unchanged binary.
-The prepared Contrib fork must be published before public recursive Git cloning.
+| Component | Existing license evidence and distribution scope |
+|---|---|
+| QMK/SonixQMK and inherited OpenRGB implementation | Root GPLv2 text and GPL-2.0-or-later per-file notices. Preserve original authors and notices. |
+| Project owner-authored additions | GPL-2.0-or-later for the explicitly granted files; other existing notices are unchanged. |
+| ChibiOS/RT | GPLv3 in the pinned RTOS headers and license text. Distribute the combined ARM firmware on a GPLv3-compatible basis with corresponding source. |
+| ChibiOS HAL / Contrib | Apache-2.0 per-file notices; retained source attribution and local USB commit mapping. |
+| ARM/SONiX CMSIS | Original header permissions and disclaimers, not replaced by a project license. |
+| printf | MIT notice retained. |
+| GoogleTest | BSD-3-Clause, source/test dependency; not linked into production. |
+| LUFA / V-USB | Original source licenses retained; not linked into this ARM image. |
+| GCC runtime / newlib nano | Runtime exception and library notices included for linked toolchain components. |
+| Windows cython-hidapi / HIDAPI core | Original license alternatives and copyright notices for both components are included. The existing BSD alternative permits binary redistribution with notices. |
 
-## Stock firmware research
+The root GPLv2 text does not make the combined ARM binary GPLv2-only.
+See [ChibiOS licensing](https://chibios.org/dokuwiki/doku.php?id=chibios:licensing:start)
+and the [Apache compatibility explanation](https://www.apache.org/licenses/GPL-compatibility.html).
+License copies and notices are listed in [LICENSES/README.md](../LICENSES/README.md).
 
-Original Keychron BIN/EXE files, extracted machine code, disassembly and private
-raw hardware logs are not part of the public source or release asset plan.
-Use the [official K8 firmware page](https://www.keychron.com/pages/firmware-for-keychron-k8)
-for stock recovery material. Protocol facts, independently implemented code and
-synthetic tests require their own provenance review; a firmware function address
-is not a license to redistribute the original instructions.
+## Complete corresponding source
 
-Historical third-party vendor binaries in upstream history require separate
-scope/redistribution review if that entire ancestry is republished. Their prior
-availability does not constitute a new permission grant from this project.
+The release source archive includes the exact retained production source,
+required pinned library source, configuration, linker scripts and build scripts.
+It does not depend on a future GitHub fork being online. The prepared Contrib
+fork must be pushed before a public network recursive Git clone can succeed.
+Revision mappings and hash coverage are recorded in [BUILD.md](BUILD.md),
+PROVENANCE.json and ACCEPTED_SOURCE_SHA256.json.
 
-## Unmarked project additions
+The original accepted BIN is not rebuilt. Packaging and license notices do not
+prove byte-identical rebuilds; generated version metadata can differ. The source
+distribution does not include an original debug ELF or private local build paths.
 
-See LICENSES/PROJECT_FILE_INVENTORY.json for the explicit file list. Recommended
-license: GPL-2.0-or-later, preserving the later-version option required for the
-combined ARM image. This recommendation is not a new permission grant: owner
-confirmation is required before distribution of unmarked additions. No third-party
-file is relicensed by this recommendation.
+## Factory firmware research
+
+Original Keychron BIN/EXE images, extracted instructions, disassembly and private
+raw logs are excluded. Protocol facts and independently implemented project code
+are distinguished from inherited third-party code in [ATTRIBUTION.md](ATTRIBUTION.md).
+Use [Keychron's official K8 firmware page](https://www.keychron.com/pages/firmware-for-keychron-k8)
+for variant-specific stock recovery. No redistribution permission for the stock
+firmware is asserted.

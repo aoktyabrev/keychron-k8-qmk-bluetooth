@@ -32,5 +32,12 @@
     }
   ],
   "sanitization": "Full ancestry affecting the selected upstream source paths; filtered paths and empty commits excluded. Authors, dates and messages preserved. Original graph unchanged. Pre-submodule vendored dependency descendants are excluded; exact dependency gitlinks remain.",
-  "version_note": "Original payload retains its original alpha-era build identity; no bitwise rebuild claimed."
+  "version_note": "Original payload retains its original alpha-era build identity; no bitwise rebuild claimed.",
+  "owner_license_grant": {
+    "approved_on": "2026-12-15",
+    "licensor": "Artem Oktyabrev",
+    "license": "GPL-2.0-or-later",
+    "scope": "Owner-authored unmarked files only; see LICENSES/OWNER_GRANT.md and PROJECT_FILE_INVENTORY.json",
+    "metadata_method": "Adjacent SPDX .license files; original compiled source bytes unchanged."
+  }
 }

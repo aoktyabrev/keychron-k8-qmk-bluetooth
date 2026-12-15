@@ -4,17 +4,18 @@ Copyright and per-file permissions of QMK, SonixQMK, ChibiOS, ChibiOS-Contrib,
 OpenRGB implementation authors and other dependencies are retained. The root
 GPLv2 text is historical QMK licensing, not a claim that the combined ARM image
 is GPLv2-only. ChibiOS/RT requires GPLv3-compatible distribution of that image.
-Full corresponding source and build instructions accompany the proposed BIN.
+The complete corresponding source and build instructions accompany the BIN.
+
+Owner-authored files without an existing notice are licensed GPL-2.0-or-later
+under the express grant in OWNER_GRANT.md and the adjacent SPDX sidecars.
+The project-file inventory identifies that scope and the excluded inherited
+or generated material. Existing third-party licenses are not replaced.
 
 The toolchain links libgcc (GCC Runtime Library Exception) and newlib nano;
-their notices are included. The Windows HIDAPI wheels are unmodified third-party
-packages; their license texts are preserved both inside the wheels and here.
-See docs/LICENSING.md and the project-file inventory for the outstanding explicit
-grant for unmarked project additions. No permission to redistribute Keychron
-stock machine code is asserted; none is included.
+their notices are included. Windows HIDAPI wheels are unmodified third-party
+packages. The cython-hidapi wrapper notices are in hidapi; the embedded HIDAPI
+core 0.15.0 notices, including Alan Ott / Signal 11, are in hidapi-core. The
+existing BSD license alternative permits redistribution with these notices.
 
-The Windows wheels include HIDAPI core 0.15.0. Its Alan Ott / Signal 11
-copyright and license alternatives are included in hidapi-core; the separate
-cython-hidapi wrapper notices are in hidapi. The existing BSD alternative
-permits binary redistribution with these notices. No third-party license is
-replaced by a project license.
+No factory Keychron image, extracted machine code, proprietary disassembly,
+debug ELF or raw personal hardware log is part of this release.

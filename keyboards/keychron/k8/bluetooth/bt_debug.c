@@ -281,4 +281,12 @@ void k8_bt_debug_get_report(uint8_t data[32]) { memcpy(data, snapshots[published
 #else
 void bt_debug_event(uint8_t code, uint8_t value) { (void)code; (void)value; }
 void bt_debug_frame(bool tx, const bt_frame_t *f) { (void)tx; (void)f; }
+#ifdef K8_BT_DIAGNOSTICS_V2
+void bt_debug_clear_stats(void) {}
+#endif
+#ifdef K8_BT_RX_CAPTURE
+void bt_debug_rx_capture(const uint8_t *data, uint8_t length, uint8_t result, uint32_t now) {
+    (void)data; (void)length; (void)result; (void)now;
+}
+#endif
 #endif

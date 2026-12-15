@@ -47,7 +47,7 @@
     },
     {
       "path": "keyboards/keychron/k8/bluetooth/bt_debug.c",
-      "sha256": "5912d13e02c67250057999ac61503b05e7ffc2eb78dd0a4516f1dffc6ff46ba0",
+      "sha256": "f6f2a12dc75f9905f1c5f9d6343446d5fdbc63efd280062563a30ab01972e9f4",
       "explicit_notice": false,
       "owner_grant_applies": true,
       "license": "GPL-2.0-or-later",
@@ -300,7 +300,7 @@
     },
     {
       "path": "keyboards/keychron/k8/bluetooth/rules.mk",
-      "sha256": "4d35ec32211a6740d5b6fef2e2a4cabb7d8820194a947520717eb2f9d0b152b7",
+      "sha256": "ef2bf5495599306b86113cd80c79b4d18989f77eb66d563433add71d64ab6ec9",
       "explicit_notice": false,
       "owner_grant_applies": true,
       "license": "GPL-2.0-or-later",

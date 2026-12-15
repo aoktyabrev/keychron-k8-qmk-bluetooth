@@ -58,8 +58,12 @@ ifeq ($(K8_BLUETOOTH_DEBUG),yes)
 endif
 
 ifneq ($(filter $(K8_BLUETOOTH_STAGE),A2 B1 B1_RAM B2 B2_RAM C1_RAM C3A_RAM C3B_RAM FUNCTIONAL_RAM FUNCTIONAL_RGB_RAM),)
-    ifneq ($(K8_BLUETOOTH_DEBUG),yes)
-        $(error Diagnostic stages require K8_BLUETOOTH_DEBUG=yes)
+    # Functional RGB production keeps runtime metrics and safety instrumentation
+    # without exposing the optional USB Feature diagnostics.
+    ifneq ($(K8_BLUETOOTH_STAGE),FUNCTIONAL_RGB_RAM)
+        ifneq ($(K8_BLUETOOTH_DEBUG),yes)
+            $(error Diagnostic stages require K8_BLUETOOTH_DEBUG=yes)
+        endif
     endif
     OPT_DEFS += -DK8_BT_DIAGNOSTICS_V2
     SRC += keyboards/keychron/k8/bluetooth/bt_metrics.c

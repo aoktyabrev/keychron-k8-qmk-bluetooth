@@ -318,6 +318,14 @@ const USB_Descriptor_HIDReport_Datatype_t PROGMEM RawReport[] = {
         HID_RI_REPORT_COUNT(8, RAW_EPSIZE),
         HID_RI_REPORT_SIZE(8, 0x08),
         HID_RI_OUTPUT(8, HID_IOF_DATA | HID_IOF_VARIABLE | HID_IOF_ABSOLUTE | HID_IOF_NON_VOLATILE),
+#ifdef K8_BLUETOOTH_DEBUG
+        /* Independent report TYPE over EP0; existing 64-byte input/output
+         * stay byte-for-byte compatible with OpenRGB protocol 0x0D. */
+        HID_RI_USAGE(8, 0x64),
+        HID_RI_REPORT_COUNT(8, 32),
+        HID_RI_REPORT_SIZE(8, 8),
+        HID_RI_FEATURE(8, HID_IOF_DATA | HID_IOF_VARIABLE | HID_IOF_ABSOLUTE | HID_IOF_VOLATILE),
+#endif
     HID_RI_END_COLLECTION(0),
 };
 #endif

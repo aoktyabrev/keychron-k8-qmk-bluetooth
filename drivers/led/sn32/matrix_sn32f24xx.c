@@ -129,7 +129,16 @@ void matrix_init(void) {
     matrix_init_quantum();
 }
 
+#ifdef K8_BT_RGB_ISOLATION
+void matrix_scan_keys(matrix_row_t raw[], uint8_t current);
+#endif
 uint8_t matrix_scan(void) {
+#ifdef K8_BT_RGB_ISOLATION
+# if DIODE_DIRECTION != COL2ROW
+#  error "B1 isolation scan was audited only for K8 COL2ROW"
+# endif
+    for (uint8_t row = 0; row < MATRIX_ROWS; ++row) matrix_scan_keys(raw_matrix, row);
+#endif
     matrix_changed = false;
     for (uint8_t current_col = 0; current_col < MATRIX_COLS; current_col++) {
         for (uint8_t row_index = 0; row_index < MATRIX_ROWS; row_index++) {

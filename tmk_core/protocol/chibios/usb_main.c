@@ -41,6 +41,9 @@
 #include "wait.h"
 #include "usb_device_state.h"
 #include "usb_descriptor.h"
+#ifdef K8_BLUETOOTH_DEBUG
+#    include "bt_debug.h"
+#endif
 #include "usb_driver.h"
 
 #ifdef NKRO_ENABLE
@@ -347,7 +350,7 @@ static usb_driver_configs_t drivers = {
 #    endif
 #    define RAW_IN_MODE USB_EP_MODE_TYPE_INTR
 #    define RAW_OUT_MODE USB_EP_MODE_TYPE_INTR
-    .raw_driver = QMK_USB_DRIVER_CONFIG(RAW, 0, false),
+    .raw_driver = QMK_USB_DRIVER_CONFIG(RAW, 0, true),
 #endif
 
 #ifdef MIDI_ENABLE
@@ -570,9 +573,31 @@ static void    set_led_transfer_cb(USBDriver *usbp) {
     }
 }
 
+#ifdef K8_BLUETOOTH_DEBUG
+static uint8_t k8_debug_get_buf[32] __attribute__((aligned(4)));
+static uint8_t k8_debug_set_buf[32] __attribute__((aligned(4)));
+static void k8_debug_set_cb(USBDriver *usbp) {
+    if (k8_bt_debug_setup_match(usbp->setup, RAW_INTERFACE, true))
+        k8_bt_debug_command(k8_debug_set_buf, sizeof(k8_debug_set_buf));
+}
+#endif
+
 /* Callback for SETUP request on the endpoint 0 (control) */
 static bool usb_request_hook_cb(USBDriver *usbp) {
     const USBDescriptor *dp;
+#ifdef K8_BLUETOOTH_DEBUG
+    /* Feature-only extension on EP0. OpenRGB's interrupt IN/OUT reports and
+     * protocol 0x0D are not intercepted, resized or assigned a report ID. */
+    if (k8_bt_debug_setup_match(usbp->setup, RAW_INTERFACE, false)) {
+        k8_bt_debug_get_report(k8_debug_get_buf);
+        usbSetupTransfer(usbp, k8_debug_get_buf, sizeof(k8_debug_get_buf), NULL);
+        return true;
+    }
+    if (k8_bt_debug_setup_match(usbp->setup, RAW_INTERFACE, true)) {
+        usbSetupTransfer(usbp, k8_debug_set_buf, sizeof(k8_debug_set_buf), k8_debug_set_cb);
+        return true;
+    }
+#endif
 
     /* usbp->setup fields:
      *  0:   bmRequestType (bitmask)

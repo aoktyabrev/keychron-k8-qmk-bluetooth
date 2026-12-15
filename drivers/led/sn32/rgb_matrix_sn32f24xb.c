@@ -1,5 +1,11 @@
 #include "rgb_matrix.h"
 #include "sn32f24xb.h"
+#ifdef K8_BT_RGB_TX_LOAD
+#include "bt_rgb_load.h"
+#endif
+#ifdef K8_BT_DIAGNOSTICS_V2
+#include "bt_metrics.h"
+#endif
 
 #if !defined(RGB_MATRIX_HUE_STEP)
 #    define RGB_MATRIX_HUE_STEP 8
@@ -282,7 +288,12 @@ void shared_matrix_rgb_enable(void) {
 void shared_matrix_rgb_disable_pwm(void) {
     // Disable PWM outputs on column pins
     for(uint8_t y = 0; y < LED_MATRIX_COLS; y++) {
+#ifdef K8_BT_RGB_RX_COEXIST
+        /* RGB ISR exclusively owns PWM state after init; SPI IRQ touches no PWM. */
+        pwmDisableChannelI(&PWMD1,chan_col_order[y]);
+#else
         pwmDisableChannel(&PWMD1,chan_col_order[y]);
+#endif
     }
 }
 
@@ -300,20 +311,23 @@ void update_pwm_channels(PWMDriver *pwmp) {
             matrix_scan_keys(raw_matrix,col_idx);
         #endif
         uint8_t led_index = g_led_config.matrix_co[row_idx][col_idx];
+        // Empty matrix positions prepare zero duty without skipping the PWM pipeline.
+        RGB color = {0, 0, 0};
+        if (led_index < DRIVER_LED_TOTAL) color = led_state[led_index];
         // Check if we need to enable RGB output
-        if (led_state[led_index].b != 0) enable_pwm |= true;
-        if (led_state[led_index].g != 0) enable_pwm |= true;
-        if (led_state[led_index].r != 0) enable_pwm |= true;
+        if (color.b != 0) enable_pwm |= true;
+        if (color.g != 0) enable_pwm |= true;
+        if (color.r != 0) enable_pwm |= true;
         // Update matching RGB channel PWM configuration
         switch(current_row % LED_MATRIX_ROW_CHANNELS) {
         case 0:
-                if(enable_pwm) pwmEnableChannelI(pwmp,chan_col_order[col_idx],led_state[led_index].b);
+                if(enable_pwm) pwmEnableChannelI(pwmp,chan_col_order[col_idx],color.b);
             break;
         case 1:
-                if(enable_pwm) pwmEnableChannelI(pwmp,chan_col_order[col_idx],led_state[led_index].g);
+                if(enable_pwm) pwmEnableChannelI(pwmp,chan_col_order[col_idx],color.g);
             break;
         case 2:
-                if(enable_pwm) pwmEnableChannelI(pwmp,chan_col_order[col_idx],led_state[led_index].r);
+                if(enable_pwm) pwmEnableChannelI(pwmp,chan_col_order[col_idx],color.r);
             break;
         default:
             ;
@@ -321,29 +335,63 @@ void update_pwm_channels(PWMDriver *pwmp) {
     }
 }
 void rgb_callback(PWMDriver *pwmp) {
+#ifdef K8_BT_RGB_TX_LOAD
+    bt_load_rgb_begin();
+#endif
+#ifdef K8_BT_DIAGNOSTICS_V2
+    uint16_t callback_start = bt_metrics_rgb_stamp();
+#endif
     // Disable the interrupt
+#ifdef K8_BT_RGB_RX_COEXIST
+    pwmDisablePeriodicNotificationI(pwmp);
+#else
     pwmDisablePeriodicNotification(pwmp);
+#endif
     // Advance to the next LED RGB channel
     current_row++;
     if(current_row >= LED_MATRIX_ROWS_HW) current_row = 0;
     // Advance to the next key matrix row
     if(current_row % LED_MATRIX_ROW_CHANNELS == 2) row_idx++;
     if(row_idx >= LED_MATRIX_ROWS) row_idx = 0;
+#ifndef K8_BT_RGB_RX_COEXIST
     chSysLockFromISR();
+#endif
     // Disable LED output before scanning the key matrix
     shared_matrix_rgb_disable_leds();
     shared_matrix_rgb_disable_pwm();
+#ifdef K8_BT_DIAGNOSTICS_V2
+    /* Existing non-I pwmDisableChannel has already called osalSysUnlock.
+     * Observe, do not change the legacy nesting behavior in diagnostics. */
+    bt_metrics_rgb_mask_observed(__get_PRIMASK() == 0);
+#endif
     #if(DIODE_DIRECTION == COL2ROW)
         // Scan the key matrix row
         matrix_scan_keys(raw_matrix, row_idx);
     #endif
+#if defined(K8_BT_RGB_RX_COEXIST) && !defined(K8_BT_FUNCTIONAL_RGB)
+    enable_pwm = false;
+#endif
+    /* Functional RGB retains FIX3B.1's enable latch: a next-row NO_LED must
+     * not suppress the current in-flight green plane. Zero duty handles holes. */
     update_pwm_channels(pwmp);
     if(enable_pwm) writePinHigh(led_row_pins[current_row]);
+#ifndef K8_BT_RGB_RX_COEXIST
     chSysUnlockFromISR();
+#endif
     // Advance the timer to just before the wrap-around, that will start a new PWM cycle
     pwm_lld_change_counter(pwmp, 0xFFFF);
     // Enable the interrupt
+#ifdef K8_BT_RGB_RX_COEXIST
+    pwmEnablePeriodicNotificationI(pwmp);
+#else
     pwmEnablePeriodicNotification(pwmp);
+#endif
+#ifdef K8_BT_DIAGNOSTICS_V2
+    bt_metrics_rgb_record(callback_start, bt_metrics_rgb_stamp());
+#endif
+#ifdef K8_BT_RGB_TX_LOAD
+    bt_load_rgb_end(enable_pwm);
+#endif
 }
 
 void SN32F24xB_init(void) {
@@ -351,6 +399,11 @@ void SN32F24xB_init(void) {
         setPinOutput(led_row_pins[x]);
         writePinLow(led_row_pins[x]);
     }
+#ifdef K8_BT_RGB_ISOLATION
+    /* B1: keep confirmed LED rows inactive; no PWM mux, timer or IRQ setup.
+     * matrix_sn32f24xx.c scans the key matrix in foreground instead. */
+    return;
+#endif
     // Determine which PWM channels we need to control
     rgb_ch_ctrl(&pwmcfg);
     pwmStart(&PWMD1, &pwmcfg);
@@ -358,6 +411,7 @@ void SN32F24xB_init(void) {
 }
 
 void SN32F24xB_set_color(int index, uint8_t r, uint8_t g, uint8_t b) {
+    if (index < 0 || index >= DRIVER_LED_TOTAL) return;
 #ifdef UNDERGLOW_RBG
     bool flip_gb = false;
         for(uint8_t led_id=0; led_id< UNDERGLOW_LEDS; led_id++) {

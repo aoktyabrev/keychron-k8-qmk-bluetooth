@@ -763,7 +763,7 @@
     },
     {
       "path": "docs/PROVENANCE.json",
-      "sha256": "91c7ad27296fd713e776ca1f680da44fc66ab48d288ea7054a7905a4d73a79de",
+      "sha256": "c8dad50da956ab71aa6020f7e45dda91b089fd69a455bbd252bad8542977442e",
       "explicit_notice": false,
       "recommendation_if_unmarked": "GPL-2.0-or-later",
       "scope": "new public documentation/packaging or test runner"
@@ -851,6 +851,28 @@
       "explicit_notice": false,
       "recommendation_if_unmarked": "GPL-2.0-or-later",
       "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "UPSTREAM_PROVENANCE.md",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation",
+      "sha256": "f382c1cb2150cced849e7f10871f0a7e357e92b942b9b65b34842b13bf6f4996"
+    },
+    {
+      "path": "LICENSES/README.md",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation",
+      "sha256": "265c34bed1644177d11d805e04ccca45978df8c0a7883bba5936a54585f6bee3"
+    },
+    {
+      "path": "LICENSES/RELEASE_NOTICE.md",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation",
+      "sha256": "133f5ff6dbedd8dcca6ac9173a24a6e5a2c1162dde2eca025a6e8740318f40c4"
     }
-  ]
+  ],
+  "inventory_license_recommendation": "GPL-2.0-or-later; owner confirmation pending. Inventory itself is own documentation; no self-referential digest."
 }

@@ -1,0 +1,856 @@
+{
+  "scope": "Project additions only; third-party notices remain authoritative. Recommendations are not a grant.",
+  "files": [
+    {
+      "path": "docs/K8_ROADMAP.md",
+      "sha256": "2d50466482ac9d084c54a47cddd2a47c0ebda26e6e67c863f36ee3fed96e3af5",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bluetooth.c",
+      "sha256": "bccbece6a9ce598b220360279600337b0cc29fac63d2049ef668be8c83d64a32",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bluetooth.h",
+      "sha256": "0077d1d87db6523045a63ac79b5545e80fe996dd358e95d4d34b844d9889435a",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_c1.h",
+      "sha256": "8475957dd4c70185d25b134a08c6db068403161e234897c6ae84c25e66e8f36c",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_debug.c",
+      "sha256": "5912d13e02c67250057999ac61503b05e7ffc2eb78dd0a4516f1dffc6ff46ba0",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_debug.h",
+      "sha256": "bf920997c355cabfc94bb91fbe4af6ccbad040c831bd22828e3b30189c204efe",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_eeprom_ram.c",
+      "sha256": "ccdf2a5f1ff1a001a4858317c01763e21553e8138e03d4c67e02b6f5d01fbb98",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_metrics.c",
+      "sha256": "5a9580dca2e1ba5efac5452405409d70dd29a7531a6550464f5e216c03c7ac62",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_metrics.h",
+      "sha256": "6e7d0c13614d9dbecf4c9a4cab89afb78da88542f3168d2284734b2ffb6440df",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_protocol.c",
+      "sha256": "e8005a93801f773e8fb5f68e944e0d4dc045d906d0a9d724868e110386b62c30",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_protocol.h",
+      "sha256": "dd68d63199046f7586796044f1d341a01bcc135914a42945e5c3999521dbe801",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_query.c",
+      "sha256": "11dd0cdf75b3753fd1bab67c53d632721791361c9faa923c69e3e01d0309bbf2",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_query.h",
+      "sha256": "494e8cff6ada9b29ef3f79fd79c061d668d7115cc9830c18ea04bba30924cf54",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_rgb_boot.c",
+      "sha256": "dbe29c71b9e6673162094da07c981702a2e1dbbf2884350b2b0842500b6361d1",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_rgb_boot.h",
+      "sha256": "9564a97005a6841153ea11c3feab5f6690f143b2f5acbd87c4caf0376e8ebf45",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_rgb_load.c",
+      "sha256": "5fccbbdef1156c4306cd16b6e8d94130b8f50bcc8e19f07e97a5a17d19b0d9ab",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_rgb_load.h",
+      "sha256": "2175456c33740005e4a25420436a03554792b32dc95fec1d056a7e4a8ea05826",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_rx_capture.c",
+      "sha256": "751160c2ddf57cbd7509b5f23a195537f58143594276d94572b4aad0b2e15925",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_rx_capture.h",
+      "sha256": "0ca3235a0b6ac81ec4616a61a6ceca55c7b431c4608e6a7e7119329971ed9e4e",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_spi_sn32.c",
+      "sha256": "d4710bb42a1e19f63bc9223605b4c9a2db9772c4dd4520112806d6a75c83cac2",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_spi_sn32.h",
+      "sha256": "63d53d03eaf71c148653180a5e4de3612d6468d6036a11c807d148f2a72a11cb",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_stack_probe.c",
+      "sha256": "4234159bdf71025f588321af550dbe5ef51a66fef3b4f0c57e31a66ec1282574",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_stack_probe.h",
+      "sha256": "70e45893a1448d70376936ebef6a7aaeb052b4cc2bf97c041cb15306ac331413",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_state.c",
+      "sha256": "c17a3ac6a4c4a87447d8a4b2dc8003c94dfd111a5bf224a2a88a780161df6a77",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_state.h",
+      "sha256": "3d7a3ab4e9fdc0034599faff4778e54467717a2ee44421155907a32b4ae33b04",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_transport.c",
+      "sha256": "aae836f39b1a5940118143fec852668d6c32e6cac4c77d5df65ada992582e979",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/bt_transport.h",
+      "sha256": "38275f4a1b5278fc08eb69ffac05fb35767e0de852f6ce574d2222734a6408e7",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/bluetooth/rules.mk",
+      "sha256": "4d35ec32211a6740d5b6fef2e2a4cabb7d8820194a947520717eb2f9d0b152b7",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/config.h",
+      "sha256": "0ba3fa626867273362346934e7c424f1877083deaaeb7d18a6f61d4f2a6796bb",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/factory_keys.c",
+      "sha256": "b5caf950729c9d3afcb3841dae915a343ea0f2076f0785d21437a7279967bd6f",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/factory_keys.h",
+      "sha256": "38ca1da76f9e7c221ec417dee2312d5e9d8b2c18a264e635eaca32445d60bc17",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/flash_probe.c",
+      "sha256": "77893dee0d117b503d2dfe59285631a91d884a814c495c7f72cac09daccf1b0e",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/flash_probe.h",
+      "sha256": "fbbb9c75e2c45e63c1ff673883f060f0474b37c4857be50163583d49fded3530",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/flash_qualification.c",
+      "sha256": "9768ffc3d1a87f73f713f7d1ecc61d83eab614557854343b1dd458a89a945b17",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/flash_qualification.h",
+      "sha256": "a83286fb33e155fb59817171e5249809d3ed4bcc96d47edd739f770b7d1f3764",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/keymap.c",
+      "sha256": "31d4cfa39205c821ea9138d4f4af3583ac35de7c60b15763aab6eb7bdd30c26d",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_journal.c",
+      "sha256": "b4032c9aa630edb1af281870464a81dd10dd711262a1d45cce4a4408a57c9be8",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_journal.h",
+      "sha256": "b04ff595e5642d0dc89bf312bf2475498af9b09961a5f7e6efcf7c22cd50af55",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_sealed.c",
+      "sha256": "59d0210dbfc0738fd419df81e330db14d83a993c27768071b3385f3955d17735",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_sealed.h",
+      "sha256": "de15132ff7c67ab0c683bd2e998fbd91c376dc28c075fd4dd37f25cb6008d29c",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_session.c",
+      "sha256": "c4299b5a52d1caf7c502eed8377f55c619445ac7f998737ebcc6a4a32e8cdf3b",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_session.h",
+      "sha256": "ce7b8d0c322ea89546afff95b3bce5918690f6a670131e0d3197ce5af58dea0e",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_storage.c",
+      "sha256": "d513df94c196f23700d5e1d759499eecc8802af379525adc20868ca4adda3a76",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_storage.h",
+      "sha256": "fa0139e31304dc7dadc54f91bc6f273946ff966b33cfb9b0154a41ef207b1544",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_v2.c",
+      "sha256": "632da949d698572b7bf76dbb70ed014eaab8b4e7662f9c1695ad3144325e6429",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/profile_v2.h",
+      "sha256": "dff4f540892286d96f589a99d6eb95887739801e65f31687906eeec69829b609",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/rgb_profiles.c",
+      "sha256": "3b6d982590e6ab6706af7504147deb0cb2a397f680d425337e37873a44f7aa02",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/rgb_profiles.h",
+      "sha256": "d29472b1374456d04d3853c0c8600a8893bf91c7a71941f323d28fe047d8c3e2",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/rules.mk",
+      "sha256": "7a7eddb24ff9fbc917c8f4a16445c545d5b33851c1d48999051e97fdaa6f2eca",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/runtime_feedback.c",
+      "sha256": "63cefb401a6594b43d7b0b1f0057105232394e1477102c63fd24de7084d30b7f",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/runtime_feedback.h",
+      "sha256": "299463b8d6362994fc794041908d58e087f180e6803029d021ec8e4c7f84d498",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/stock_pg.c",
+      "sha256": "dc5d521eea560507840e4988a07e94badf7b7296dee39e4a2c71b8d268b9bd84",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/stock_pg.h",
+      "sha256": "a11e678cbcfcb179d2253d7d34eb6f9ade810209217df625724c2dd05682324c",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/stock_pg_sn32.c",
+      "sha256": "3e7bd1609a7720b673363f195e3a4d272e369666fbda029839f7e3015e71bafd",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/keymaps/custom/storage_critical_opt.h",
+      "sha256": "1f565cc48245930c2fc5666d4aa9b37653883a29007aa464e67bf3185dc4e703",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/ld/SN32F240B_bt.ld",
+      "sha256": "2e180e12c4d5df5057b680865c927c3b390619e1b9bdd564013c4276e0fc1deb",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "keyboards/keychron/k8/ld/SN32F240B_flashqual.ld",
+      "sha256": "15a51f9e4e59f6e284d4bc9a62e40d302836e736ebf2a98cd767f49f6b12e188",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/ld/SN32F240B_probe.ld",
+      "sha256": "aad4ce81468bdda34b9d19127242947b57004ea44c760c876ff51a5ea21204ce",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "keyboards/keychron/k8/ld/SN32F240B_profiles.ld",
+      "sha256": "74af0076014c93faf5d0b797874ec34bface5f81447c65e54e94278bed567ca6",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "requirements-sonix.lock",
+      "sha256": "97708bc8427e6027668a96661e1827005659f808f33c1fddc884128ab461459b",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/functional_rgb_fixture.h",
+      "sha256": "163eb7628d3d0e1b9ff452351f66036aba42dda09ee6cb6d806a8e9ef3abd18f",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_bluetooth/rgb_stubs/openrgb.h",
+      "sha256": "4be11abcd790394bcb45d2ab9fe504fe18d2416435ff1d7508a0f44085603e41",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/rgb_stubs/rgb_matrix.h",
+      "sha256": "122bc6507fb071a342a1bb4b77a1174747abc0606b021a3d47d39b986c5ff500",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/stubs/bt_hal.h",
+      "sha256": "e2b9ddfe5f14bfa8e81c5a5a6032007689461f5ee9e25b01ce642fc471325569",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/stubs/ch.h",
+      "sha256": "e80e7d5eb2053009cd70e0ea71813fb78cebe6e116255d994d7deccd0e83e229",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/stubs/host.h",
+      "sha256": "f67903a179cce0caedad9f22d0b723aa15791be78df96928850f3860750ff7f2",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/stubs/matrix.h",
+      "sha256": "3254677085006717356cd6d9d176ca50ebef1f760852d36d1647adcb16a58324",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/stubs/quantum.h",
+      "sha256": "9b20a2db36c2edceda624d5639bb0993a41543fe0ec7b69604d2dccd5f437490",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/stubs/timer.h",
+      "sha256": "206d063fad8c51bd256ab841d78e4db89239822350a3e7e52656cd93a08afccc",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/stubs/usb_descriptor.h",
+      "sha256": "81059f55ba547bddf83fdb0ccad1c2ce1c742b9edeba051f6d59b1ea6597532b",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_boot_rgb.c",
+      "sha256": "4f63ad7a2fd2032c889b21ba2075fe35fc25585b817454c15e931f95cb788c6f",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_c1.c",
+      "sha256": "30d0ce8a5151a60d2d21214a696d793b5b2b0cbd5f80180d832c2024994185e7",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_c1_integration.c",
+      "sha256": "79fa42ef5ff6317c96aa62c592ad07448ffaeae3e797f1078c0ac16ce1a1e27c",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_c3_spi.c",
+      "sha256": "bd26ad683a8062e0304a2ff7fddf63454762de662ae472f93e4224f112a48a4e",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_capture.c",
+      "sha256": "1d5c9610c444f5db9628a02135d886b22e2c84efdcdb8a4249d1366ca9c3719a",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_capture_wire.c",
+      "sha256": "6784ad56e07122c76aa68d7ce38710c79204781163ec1e12461607e61a3f188d",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_core.c",
+      "sha256": "9a0c7821161669d36e33a8c2ddbb79d5327f851f8ace543519353669a37713f1",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_functional.c",
+      "sha256": "cdfbd13abe125e1032514805366d08ca0e338cc489c484aefeae458bbfc8e90f",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_bluetooth/test_integration.c",
+      "sha256": "d0b5b9847b6f54a7fda5c3628fe11dcef9fd4fdee2b2760240504e1992cdb286",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_metrics.c",
+      "sha256": "99fae5c911f41110420df0004bd46491535c80cec1165f6c5f57554da73d8965",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_query.c",
+      "sha256": "9a6acf0a198215d52c3061ea6e576286dfc592ffddc61a2ac61abcf704eb92ab",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_ram_eeprom.c",
+      "sha256": "f899e8f6c76364e06620e67859d9358f8f852da69f441219340d745c67458b31",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_rgb_coexist.c",
+      "sha256": "0d28ff787d71ec7451b589ec84a43287809c7f9e351204b299583952ec4b354c",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_rgb_load.c",
+      "sha256": "f8c2fe41d154675d8950a2f250957f9183ddd07a9d8ca9619aa2942790e70ba1",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_spi.c",
+      "sha256": "9a9c6e2e7b0756bb6f2457b1556b54ce99b0f2676a73d54c0aa21a634348d756",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_bluetooth/test_stack_probe.c",
+      "sha256": "1b5a16caf27ff40bda75705cc342bd0329e7288850c5b2735d8447a71dd9aa46",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_custom/stubs/quantum.h",
+      "sha256": "d1fc02b4da8ebaa20ff7d8d6e68011c3700b567c1381b3c3220f64541efde7dd",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_custom/stubs/raw_hid.h",
+      "sha256": "77df665e58a4e6b4d62d3fa022e8eae451c2eff6a9b7ed296c93dc064d8448db",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_custom/stubs/version.h",
+      "sha256": "bae90e0530fd87478074e03bfe2859439dd6ffe96f601960a44b343d9b7e6452",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_custom/test_openrgb.c",
+      "sha256": "d1dfc6862506846b506e85ce4ada58ddfe7b60f7e747aa1032d5bf6464098916",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_custom/test_profile_storage.c",
+      "sha256": "900d4f4ea2c6599d0daea242baca08bfd5144d8505d37380141560a1afb390f7",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_factory/stubs/action_util.h",
+      "sha256": "0aafcc4099f77c0dac0e7eb017f9141c246d4f364c9e522d11900a7c3d2d76db",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_factory/stubs/quantum.h",
+      "sha256": "ce6492ad68126c22faa4924bb3fe010f9ed10ecb86d05303deeda2d8a0b50422",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_factory/stubs/rgb_matrix.h",
+      "sha256": "629a3ac3b499c7e1538a37a6bde859b2d372bc9ffdfca1d016cec5e84586e6c3",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_factory/test_factory.c",
+      "sha256": "8738259c67e1befe3988d60c15fe476056ac0f9f10472a3b54653f1f2e2d1071",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_feedback/test_feedback.c",
+      "sha256": "9fdc48a804828bdf6f5207aad4029e21ce9be059defc67238f238e5083a82b2b",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/run_functional_storage.py",
+      "sha256": "35146eb751a6c4104a340cc2628a3a4dc1961a92aee2b04b42ab2aa162a65f3b",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/run_stock_pg.py",
+      "sha256": "2817d99fa9bf48f1f702e77323765be9552fcb84514ffbfe8c7a122b5ff35813",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/action_util.h",
+      "sha256": "30b316a0788d945859b85aeefda4aad56d4f5bc771ad0c4d544f3f6a983bc7f3",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/ch.h",
+      "sha256": "82416158ad5a09171c4840feaf835b90a795a50bbf6c1f470e352495bfa6cfb2",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/hal.h",
+      "sha256": "70db510dd3d896f6e5c8d6400c4f2524720902f820f23032304dfb2e5b532583",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/matrix.h",
+      "sha256": "40e62b938e5ca0a13f4ee94749e692d17e50c08563f6333aefffb98218b753db",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/quantum.h",
+      "sha256": "b4e20ea53c3a7e1b1e19954ae596900e2bb9de8ebc872a79649cb5c88980a380",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/rgb_matrix.h",
+      "sha256": "6915f65ef62315e70057f45d9ad0af9c29001910b983841cc45bbce79d72f68c",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/sn32f24xb.h",
+      "sha256": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/timer.h",
+      "sha256": "da20e216eecc45f4d9882ba47c3d86bb1af81adb9bfa416a2ab117876ef7faf1",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/session_stubs/usb_main.h",
+      "sha256": "3678646ba2cce0b33d018e37123f7b39c597fabc63039ac207899ea9dbde4527",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "tests/k8_storage/test_codec_v2.c",
+      "sha256": "49078faa9f5eaf4aab52e2b55c7ea2897952976c8eecad6c61e84d3531d5d067",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/test_probe.c",
+      "sha256": "e1a55442d0cc389391e2d39d6defff36f712c86184a520568bbe92942bfbc799",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/test_profile_journal.c",
+      "sha256": "f06b439ee1f497d77476f05d69baff9ce7c44028fea4f2c0788e1af3b658309a",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/test_profile_session.c",
+      "sha256": "041a390f35953c73b2513bd0e6ca734d5a7c2b90c4a2b3a72e9a6650fe793816",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/test_rgb_profiles.c",
+      "sha256": "be6a9713ed5cdfe35a5c4e6e75f0e795c5b1248e9810b92cd1499a0ffb2d56e6",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "tests/k8_storage/test_stock_pg.c",
+      "sha256": "0c21b13de180ab5f310e8dcad46ccde3948e632130baddea3cad872d250cbb2b",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "util/k8_rgb_schemes.json",
+      "sha256": "e9a2f06fa12a2e3752fdb7b69c9369ad3e4a3da982d1c103a2166d9674b5159d",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later"
+    },
+    {
+      "path": "util/k8_rgb_schemes.py",
+      "sha256": "5e03e052575b915daf663f381bf00e149f9cba943874995e56d97f8940c28220",
+      "explicit_notice": true,
+      "recommendation_if_unmarked": null
+    },
+    {
+      "path": "docs/ACCEPTED_SOURCE_SHA256.json",
+      "sha256": "d2bd8b00ef95e045ad6f1fa1cf99d2ea6682301cfd766ece370507c1b2236988",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "2964a3a36e94e19d4ce21ba7bf92f5cbb6c017178996ad426e4af91be81bd3af",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/ATTRIBUTION.md",
+      "sha256": "27981da23d0d49be7200672597ac4971e615622eebd979cfaa78a231a65257aa",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/BLUETOOTH.md",
+      "sha256": "c5e05c9214bd672991eb222556df5d19b4d30a91a2e2e62b301694e1cd0c908b",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/BUILD.md",
+      "sha256": "8d6b74f7cd0511bef9a10527be949d049a4476aa89d72eacacb9cfa30572f4e0",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/INSTALLATION.md",
+      "sha256": "f50fab4f6b89873033e1897e7a73e380420a4a664d066f77d5c0ea1cdc9a061f",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/KEYMAP.md",
+      "sha256": "5f77c63a2ef1aeb0e90da496dd8bcec6401e442182dca9a0779bc171b401820f",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/KNOWN_LIMITATIONS.md",
+      "sha256": "00a741ddae51cc5aedb46b184cb1f7f232c8607de1f788ad2526394cc0212f70",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/LICENSING.md",
+      "sha256": "c40863d59cc192dbe8d18d8a079a0ee387e21de85bce54115e828ef087e1b708",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/OPENRGB.md",
+      "sha256": "ab8971f1506ff9711e24a5845ecc2ce886b35d8579ce5a8927fd24d743a1338b",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/PROVENANCE.json",
+      "sha256": "91c7ad27296fd713e776ca1f680da44fc66ab48d288ea7054a7905a4d73a79de",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/RECOVERY.md",
+      "sha256": "58ffd0712e328ce706557bbfdf94ae96c27a6a9bfa64241a22998486e3b2e5d9",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/RGB_PROFILES.md",
+      "sha256": "420e42f22831e5b428607ae6782a2fb384eaf48ac0b88133cdc1c9c8cb89e4e0",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "sha256": "a131aa1d4214f5338b44d6bb542b00688db4513f7bc95e36ca24be1d98f9498b",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/accepted-info_config.h",
+      "sha256": "7c3c9b0e2f04f1ad8b8f63de1e667ddafe73f429747bd8f34affc9880251452b",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "docs/accepted-layouts.h",
+      "sha256": "a14cdc417230e8c851d6ba3a7fe1bad648f887b615bee2513e8ab0a8bca6cd86",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "tests/public/run_tests.py",
+      "sha256": "d8eef060c3c29069f5836dc44ebce8aae02d55ecf9903321894034021df10cb0",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "README.md",
+      "sha256": "1017546f371f56414b38dab15d78669ccab0edc8ce9be64053a75f4b96958aaf",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "8441534ad2c8004e66aaa38fd15b97389892e03ddffb223e5dd40cde69e1379f",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "f3c42ac29d7187c3a99d7f36f5ae1489cb82c2568f873715a1ab1143f39d5796",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "2a45f34aec9ff51d3b6ec2ee73936482fe44712f6af08378ec63e19a7149440b",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "sha256": "4379cdb01469b1cfb722e74986db7a19f0a36bec13c268fc7bedd99cd0ca9d11",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    },
+    {
+      "path": "requirements-rgb.txt",
+      "sha256": "12178914f53c0c5be007946a1e33a33eee47bc1418bd8a9817cce800db7309ab",
+      "explicit_notice": false,
+      "recommendation_if_unmarked": "GPL-2.0-or-later",
+      "scope": "new public documentation/packaging or test runner"
+    }
+  ]
+}

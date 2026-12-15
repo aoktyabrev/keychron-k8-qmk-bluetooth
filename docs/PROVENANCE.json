@@ -1,0 +1,36 @@
+{
+  "release": "v1.0.0-beta.1",
+  "binary_rebuilt": false,
+  "firmware_source": "62d55c68015476d4eccb3632e829b8f17d5563a5",
+  "owner_acceptance": "071aac405f3ac365e124fe73f95c9c110dcab49b",
+  "bin_sha256": "28db0a59be77b94a1163c0f3355d81e37f3be5d8603518ac19bfe12efbb511d0",
+  "upstream_source": "https://github.com/SonixQMK/qmk_firmware",
+  "upstream_base": "e0d4f5084748806675f5a3bc323015390f3991d7",
+  "public_upstream_snapshot_commit": "0ab3b5fff547c1709020cbf3b7ea1624d81c4e28",
+  "public_runtime_integration_commit": "fa0b6b9dbed4ed6b2356015cc7e50298ffa1c632",
+  "contrib_revision_mapping": [
+    {
+      "original": "a35ca5ddf4a1e690112b684e803567e2d97c67d3",
+      "public": "9734b355cedd7ee3d567567e5523fbb3c31ce647",
+      "tree": "660da17e18e038cac32ce3950ef3aeb5c13b6b46",
+      "author": "Artem Oktyabrev",
+      "author_date": "2026-12-10T20:14:38+02:00"
+    },
+    {
+      "original": "8c1ec2a3ad188135d5de068783f3f4c01a5e0d60",
+      "public": "a83ac3ae04faea5ee314c3b661d83e159d8021d3",
+      "tree": "397e02e56329440684d404713da3e11d5df41371",
+      "author": "Artem Oktyabrev",
+      "author_date": "2026-12-10T20:15:10+02:00"
+    },
+    {
+      "original": "efaf7fd202d59618e7400b45d48333cdd1f4158f",
+      "public": "af4cf8f62c25c97cd65ef33790a86731f3805882",
+      "tree": "d9ba22e0b2e7cac016283adba1c6fc9eb3598eb9",
+      "author": "Artem Oktyabrev",
+      "author_date": "2026-12-10T21:09:08+02:00"
+    }
+  ],
+  "sanitization": "Full ancestry affecting the selected upstream source paths; filtered paths and empty commits excluded. Authors, dates and messages preserved. Original graph unchanged.",
+  "version_note": "Original payload retains its original alpha-era build identity; no bitwise rebuild claimed."
+}

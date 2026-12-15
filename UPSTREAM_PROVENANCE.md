@@ -16,3 +16,6 @@ the accepted runtime files are unchanged. See docs/PROVENANCE.json for mappings.
 
 This source scope supports the original K8 RGB ANSI production target. It is not
 a promise that unrelated keyboard targets retained in shared infrastructure build.
+
+Pre-submodule vendored dependency history is excluded. Dependencies are obtained
+from their separately pinned public repositories instead; their gitlinks are retained.

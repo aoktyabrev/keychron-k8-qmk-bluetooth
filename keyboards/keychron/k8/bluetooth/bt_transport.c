@@ -25,30 +25,31 @@ void bt_transport_rx_reset(bt_transport_t *t) {
 #endif
     t->rx_length = 0;
 }
-void bt_transport_task(bt_transport_t *t, uint32_t now) {
+bt_hw_result_t bt_transport_task(bt_transport_t *t, uint32_t now) {
     if (t->rx_length && (uint32_t)(now - t->rx_since) >= BT_RX_TIMEOUT_MS) {
 #ifdef K8_BT_RX_CAPTURE
         bt_debug_rx_capture(t->rx,t->rx_length,BT_CAPTURE_TIMEOUT,t->rx_since);
 #endif
         ++t->stats.rx_timeouts; t->rx_length = 0;
     }
-    if (!t->count) return;
+    if (!t->count) return BT_HW_BUSY;
 #ifdef K8_BT_FUNCTIONAL
     /* Complete/expire an incoming frame before requesting a transmit direction. */
-    if (t->rx_length && !t->active) return;
+    if (t->rx_length && !t->active) return BT_HW_BUSY;
 #endif
     if (!t->waiting) { t->since = now; t->waiting = true; }
     if (t->active) {
         bt_hw_result_t r = t->hw->poll();
-        if (r == BT_HW_DONE) { ++t->stats.completed; bt_debug_event(2, t->queue[t->head].data[0]); finish(t); return; }
-        if (r == BT_HW_FAULT) { ++t->stats.failures; t->hw->abort(); finish(t); return; }
+        if (r == BT_HW_DONE) { ++t->stats.completed; bt_debug_event(2, t->queue[t->head].data[0]); finish(t); return BT_HW_DONE; }
+        if (r == BT_HW_FAULT) { ++t->stats.failures; t->hw->abort(); finish(t); return BT_HW_FAULT; }
     }
     if ((uint32_t)(now - t->since) >= BT_TX_TIMEOUT_MS) {
-        ++t->stats.timeouts; bt_debug_event(3, t->active); t->hw->abort(); finish(t); return;
+        ++t->stats.timeouts; bt_debug_event(3, t->active); t->hw->abort(); finish(t); return BT_HW_FAULT;
     }
     if (!t->active && t->hw->start(&t->queue[t->head])) {
         t->active = true; bt_debug_frame(true, &t->queue[t->head]);
     }
+    return BT_HW_BUSY;
 }
 void bt_transport_receive(bt_transport_t *t, uint8_t b, uint32_t now) {
     if (t->rx_length == 0 && b != 0xB1 && b != 0xB6) {

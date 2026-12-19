@@ -63,8 +63,8 @@ static uint8_t captured;
 static volatile uint8_t debug_command;
 static bool software_off, startup_sent;
 #if K8_BLUETOOTH_STAGE >= 5
-static bool clean_requested, quarantine, release_requested;
-static uint32_t previous_faults;
+static bool clean_requested, quarantine, release_requested, release_started;
+static uint8_t control_faults;
 static host_driver_t *usb_driver;
 #endif
 
@@ -83,7 +83,7 @@ static void event_received(const bt_event_t *e) {
         k8_factory_status(e->value);
 #endif
 #if K8_BLUETOOTH_STAGE >= 5
-    if (k8_bt_state.route == BT_ROUTE_CYPRESS &&
+    if (k8_bt_state.route == BT_ROUTE_CYPRESS && !release_started &&
         (e->kind == BT_EVENT_CONNECTED || e->kind == BT_EVENT_DISCONNECTED || e->kind == BT_EVENT_FAILURE)) {
         clean_requested = quarantine = true;
         release_requested = true; /* append zeros after pending control commands finish */
@@ -96,21 +96,33 @@ static void submit_report(const bt_frame_t *f) {
     if (!bt_transport_submit(&k8_bt_link, f)) {
         clean_requested = quarantine = true;
         bt_transport_release_all(&k8_bt_link);
+        release_started = true;
         release_requested = false;
         bt_debug_event(6, 0);
     }
 }
 static bool radio_accepts_keyboard(void) {
 #ifdef K8_BT_FUNCTIONAL
-    /* Stock dirty HID path is not gated on connected flag. Pairing input is
-     * required when the host asks the user to type a PIN on this keyboard. */
-    if (k8_bt_state.radio==BT_RADIO_PAIRING) return true;
+    /* Adapt the ungated HID admission used by Goya's ITON driver and stock
+     * service 0x407E. A disconnected notification need not prohibit a fresh
+     * report; it does not prove RF reconnection/wake. Keep UNKNOWN (slot/startup)
+     * and the unresolved FAILURE event blocked, plus all local barriers below. */
+    if (k8_bt_state.radio==BT_RADIO_PAIRING || k8_bt_state.radio==BT_RADIO_DISCONNECTED) return true;
 #endif
     return k8_bt_state.radio==BT_RADIO_CONNECTED;
 }
 static bool bt_reports_allowed(void) {
-    return !k8_bt_state.switching && !quarantine && startup_sent &&
+    return !k8_bt_state.switching && !quarantine && !control_faults && startup_sent &&
            k8_bt_state.route == BT_ROUTE_CYPRESS && radio_accepts_keyboard();
+}
+/* Failed slot/OS commands can leave the module on the old target/mapping.
+ * Only successful local completion of the corresponding explicit command
+ * clears that uncertainty; it is not proof of a Cypress wire-level ACK. */
+static uint8_t control_barrier(const bt_frame_t *frame) {
+    if (frame->length != 3 || frame->data[0] != 0xA6 || frame->data[1] != 0x51) return 0;
+    uint8_t code = frame->data[2];
+    if (code >= 0x81 && code <= 0x83) return 1;
+    return (code == 0x74 || code == 0x75) ? 2 : 0;
 }
 static bool usb_reports_allowed(void) { return !k8_bt_state.switching && k8_bt_state.route == BT_ROUTE_USB; }
 static uint8_t routed_leds(void) {
@@ -254,6 +266,7 @@ void k8_bt_task(void) {
         bt_transport_cancel(&k8_bt_link); bt_spi_reinit(now); startup_sent = false; startup_at = now;
 #if K8_BLUETOOTH_STAGE >= 5
         k8_bt_state.radio = BT_RADIO_UNKNOWN; clean_requested = quarantine = true; release_requested = true;
+        release_started = false;
 #endif
     }
     bt_spi_task(now);
@@ -278,6 +291,7 @@ void k8_bt_task(void) {
         if (k8_bt_state.route == BT_ROUTE_USB) usb_release_all();
         clean_requested = quarantine = true;
         release_requested = false; /* bt_state_route owns the old-route release barrier */
+        release_started = k8_bt_state.route == BT_ROUTE_CYPRESS;
 #    endif
         bt_state_route(&k8_bt_state, desired, now); startup_sent = false;
         bt_debug_event(7, desired);
@@ -285,6 +299,11 @@ void k8_bt_task(void) {
     if (bt_state_route_ready(&k8_bt_state, keys_up(), now)) {
         startup_at = now;
         if (k8_bt_state.route == BT_ROUTE_OFF) bt_spi_off();
+#if K8_BLUETOOTH_STAGE >= 5
+        if (k8_bt_state.route == BT_ROUTE_CYPRESS) {
+            release_requested = true; release_started = false;
+        }
+#endif
     }
 #else
     if (software_off) bt_spi_off();
@@ -295,10 +314,11 @@ void k8_bt_task(void) {
         clear_keyboard(); /* also resets QMK's cached consumer/system report values */
     }
     if (release_requested && !k8_bt_state.switching && k8_bt_state.route == BT_ROUTE_CYPRESS && !k8_bt_link.count) {
-        bt_transport_release_all(&k8_bt_link); release_requested = false;
+        bt_transport_release_all(&k8_bt_link); release_requested = false; release_started = true;
     }
-    if (quarantine && !release_requested && !k8_bt_state.switching && keys_up() && !k8_bt_link.count &&
-        radio_accepts_keyboard()) quarantine = false;
+    if (quarantine && startup_sent && !control_faults && !release_requested &&
+        !k8_bt_state.switching && keys_up() && !k8_bt_link.count &&
+        radio_accepts_keyboard()) { quarantine = false; release_started = false; }
 #endif
 #if K8_BLUETOOTH_STAGE >= 4
     bool mac = !(switches & 0x40);
@@ -319,15 +339,25 @@ void k8_bt_task(void) {
         bt_state_tick(&k8_bt_state, now);
     }
 #endif
-    if (!software_off || (k8_bt_state.switching && k8_bt_state.route == BT_ROUTE_CYPRESS))
-        bt_transport_task(&k8_bt_link, now);
 #if K8_BLUETOOTH_STAGE >= 5
-    uint32_t faults = k8_bt_link.stats.timeouts + k8_bt_link.stats.failures;
-    if (faults != previous_faults && k8_bt_state.radio == BT_RADIO_CONNECTED) {
-        k8_bt_state.radio = BT_RADIO_UNKNOWN; clean_requested = quarantine = true;
-        bt_transport_release_all(&k8_bt_link); release_requested = false;
+    uint8_t control = k8_bt_link.count ? control_barrier(&k8_bt_link.queue[k8_bt_link.head]) : 0;
+#endif
+    bt_hw_result_t tx_result = BT_HW_BUSY;
+    if (!software_off || (k8_bt_state.switching && k8_bt_state.route == BT_ROUTE_CYPRESS))
+        tx_result = bt_transport_task(&k8_bt_link, now);
+#if K8_BLUETOOTH_STAGE >= 5
+    if (tx_result == BT_HW_FAULT) control_faults |= control;
+    else if (tx_result == BT_HW_DONE) control_faults &= (uint8_t)~control;
+    /* Local TX failure is not an RF state observation. Attempt one bounded
+     * neutral batch, discard stale HID and require keys-up before new input.
+     * Failures within that batch must drain, not recursively refill it. */
+    if (tx_result == BT_HW_FAULT && !quarantine && !k8_bt_state.switching &&
+        k8_bt_state.route == BT_ROUTE_CYPRESS) {
+        clean_requested = quarantine = true;
+        bt_transport_release_all(&k8_bt_link); release_requested = false; release_started = true;
     }
-    previous_faults = faults;
+#else
+    (void)tx_result;
 #endif
 #ifdef K8_STATUS_POWER
     bool feedback_bt = k8_bt_state.route == BT_ROUTE_CYPRESS && !k8_bt_state.switching;
@@ -363,7 +393,7 @@ bool k8_bt_process_record(uint16_t keycode, keyrecord_t *record) {
         if (slot) {
 #if K8_BLUETOOTH_STAGE >= 5
             bt_transport_release_all(&k8_bt_link); /* release old slot BEFORE selecting another */
-            clean_requested = quarantine = true; release_requested = false;
+            clean_requested = quarantine = true; release_requested = false; release_started = true;
 #endif
 #ifdef K8_STATUS_POWER
             if (bt_state_slot(&k8_bt_state, slot, true, timer_read32())) k8_feedback_slot(slot);

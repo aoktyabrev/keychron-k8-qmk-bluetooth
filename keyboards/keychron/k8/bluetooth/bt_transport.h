@@ -32,7 +32,9 @@ typedef struct {
 } bt_transport_t;
 void bt_transport_init(bt_transport_t *, const bt_hw_ops_t *, bt_event_callback_t);
 bool bt_transport_submit(bt_transport_t *, const bt_frame_t *);
-void bt_transport_task(bt_transport_t *, uint32_t now);
+/* One foreground step: DONE/FAULT denotes a frame completed/failed on this
+ * call, including timeout. Independent of resettable/wrapping diagnostics. */
+bt_hw_result_t bt_transport_task(bt_transport_t *, uint32_t now);
 void bt_transport_receive(bt_transport_t *, uint8_t byte, uint32_t now);
 void bt_transport_rx_reset(bt_transport_t *);
 void bt_transport_cancel(bt_transport_t *);

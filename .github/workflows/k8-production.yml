@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright 2026 Artem Oktyabrev
+# Shared-wrapper/ELF-gate pattern: goyamamoto/KeychronK8-QMK k8-ci.yml,
+# commit 705ea31b5534d5284b0ca2a595edabbaa296a6a9; one supported ANSI target here.
+name: K8 production
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          clean: false
+          fetch-depth: 0
+
+      - name: Initialize only required libraries at their gitlinks
+        run: git submodule update --init lib/chibios lib/chibios-contrib lib/printf lib/lufa
+
+      - name: Select Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6, pinned revision
+        with:
+          python-version: '3.12.3'
+
+      - name: Install pinned ARM toolchain and host test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            gcc-arm-none-eabi=15:13.2.rel1-2 \
+            binutils-arm-none-eabi=2.42-1ubuntu1+23 \
+            libnewlib-arm-none-eabi=4.4.0.20231231-2 \
+            libnewlib-dev=4.4.0.20231231-2 \
+            gcc make libhidapi-hidraw0
+          python -m pip install -r requirements-sonix.lock
+
+      - name: Run existing host regressions
+        run: |
+          python tests/k8_bluetooth/run_reliability.py
+          python tests/k8_bluetooth/run_production_security.py
+          python tests/public/run_tests.py
+
+      - name: Build and validate production
+        run: python util/build_k8_production.py
+
+      - name: Retain unqualified CI artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: k8-production-ci
+          path: dist/k8-production/*/*
+          if-no-files-found: error
+          retention-days: 14

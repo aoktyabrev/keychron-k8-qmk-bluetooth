@@ -12,8 +12,9 @@ copyright statement are in [OWNER_GRANT.md](../LICENSES/OWNER_GRANT.md) and
 [PROJECT_FILE_INVENTORY.json](../LICENSES/PROJECT_FILE_INVENTORY.json).
 Previously licensed files retain their existing notices.
 
-SPDX declarations are stored in adjacent `.license` files to preserve accepted
-production source bytes and valid JSON/build input formats. This is a supported
+For the original accepted files, SPDX declarations use adjacent `.license` files
+to preserve source bytes and valid JSON/build input formats. Later owner-authored
+tools/tests can carry inline SPDX and copyright notices. This is a supported
 [REUSE sidecar convention](https://reuse.software/spec-3.3/#comment-headers),
 including for commentable files; it is not a claim that this legacy repository
 has passed a whole-repository REUSE compliance audit.
@@ -35,7 +36,7 @@ Their generators and source keyboard data retain their original terms.
 | ARM/SONiX CMSIS | Original header permissions and disclaimers, not replaced by a project license. |
 | printf | MIT notice retained. |
 | GoogleTest | BSD-3-Clause, source/test dependency; not linked into production. |
-| LUFA / V-USB | Original source licenses retained; not linked into this ARM image. |
+| LUFA / V-USB | Original licenses retained. LUFA headers are required by the USB compatibility layer; its USB stack and V-USB are not linked into this ARM image. |
 | GCC runtime / newlib nano | Runtime exception and library notices included for linked toolchain components. |
 | Windows cython-hidapi / HIDAPI core | Original license alternatives and copyright notices for both components are included. The existing BSD alternative permits binary redistribution with notices. |
 
@@ -46,16 +47,25 @@ License copies and notices are listed in [LICENSES/README.md](../LICENSES/README
 
 ## Complete corresponding source
 
-The release source archive includes the exact retained production source,
-required pinned library source, configuration, linker scripts and build scripts.
-It does not depend on a future GitHub fork being online. The prepared Contrib
-fork must be pushed before a public network recursive Git clone can succeed.
-Revision mappings and hash coverage are recorded in [BUILD.md](BUILD.md),
-PROVENANCE.json and ACCEPTED_SOURCE_SHA256.json.
+The firmware and Contrib fork are published. A Git checkout with pinned libraries
+provides the source/dependency path documented in [BUILD.md](BUILD.md).
+GitHub-generated source ZIPs do not contain expanded submodule sources.
 
-The original accepted BIN is not rebuilt. Packaging and license notices do not
-prove byte-identical rebuilds; generated version metadata can differ. The source
-distribution does not include an original debug ELF or private local build paths.
+The published beta.1 corresponding-source package and historical
+[PROVENANCE.json](PROVENANCE.json) / [ACCEPTED_SOURCE_SHA256.json](ACCEPTED_SOURCE_SHA256.json)
+remain beta.1 provenance records. They do not claim to identify the later beta.2
+runtime changes. The Contrib revision mapping and third-party licenses remain unchanged.
+
+Before beta.2 publication, its corresponding-source package must contain the
+accepted Stage B firmware sources, required pinned library sources, linker/config
+files, current build tooling/instructions and all applicable notices. Assemble
+and validate that release-specific archive during final release preparation;
+Stage C does not publish or replace release archives.
+
+The intended beta.2 BIN remains the original hardware-accepted Stage B file.
+Builds of later tooling/documentation commits can differ in generated version
+metadata; no universal byte-identical rebuild is claimed. Diagnostic ELF files,
+private local paths and internal development records are not release assets.
 
 ## Factory firmware research
 

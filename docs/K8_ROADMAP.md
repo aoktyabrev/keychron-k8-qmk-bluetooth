@@ -1,56 +1,60 @@
 # Keychron K8 roadmap
 
-## Current goal: release the accepted firmware
+## Current state: prepare beta.2 for release
 
-Prepare v1.0.0-beta.1 from the original owner-accepted v0.7.1-alpha BIN without
-rebuilding or changing behavior. The focus is the working combination of QMK,
-native Bluetooth, OpenRGB and four persistent per-key RGB profiles, not a claim
-of first implementation or worldwide uniqueness.
+Beta.1 is published. The firmware and Contrib repositories are available with
+retained upstream attribution and pinned dependency revisions.
 
-No new functionality or repeated long hardware qualification is required for
-this release. [Known limitations](KNOWN_LIMITATIONS.md) remain explicit.
+The beta.2 source line contains:
 
-Local publication preparation is complete: cleaned source history, exact
-Contrib source mapping, complete corresponding-source package, explicit owner
-license grant, reviewed release assets and unchanged binary provenance.
+- **Stage A — owner accepted 7/7:** debug-disabled production, preserving a
+  separate optional diagnostic configuration.
+- **Stage B — owner accepted 6/6:** local TX recovery independent of radio
+  notifications/counter resets, safe fresh HID after DISCONNECTED, bounded
+  neutral batches and preserved startup/slot/OS barriers.
+- **Stage C — build/documentation:** one production wrapper, one pinned CI job,
+  release validation and owner-facing guides. CI syntax is validated locally;
+  remote execution is not claimed before a real workflow run.
 
-Next: create the empty Contrib repository, push Contrib main followed by this
-project's main and beta tag only after owner authorization, then verify remote
-SHAs and a genuine network recursive checkout. Remote creation, visibility
-changes and release publication are separate owner actions. No firmware build
-or additional hardware test is needed for this packaging step.
+The intended beta.2 payload is the original accepted Stage B BIN, SHA256
+`9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
+Build tooling and documentation do not replace that file. Production has 648
+bytes remaining SRAM and unchanged 1024/2048-byte stack reservations.
 
-## Future functional work, outside this release
+**Next, with explicit owner approval:** final release preparation using the
+accepted payload, current corresponding source/dependencies, licenses, checksum
+manifest and release notes. Tagging, push, publication and remote CI execution
+are separate actions; none is implied by local Stage C completion. No new
+functional work or repeated hardware qualification is requested here.
 
-Every future implementation starts with a search for existing code, then a
-comparison, then a justified choice between reuse, adaptation and new code.
-Each proposal must include license, hardware, memory and timing implications.
+## Future functional work, outside beta.2
 
-- **VIA:** compare the existing original-K8 implementation and endpoint/RAM cost.
-- **MCU deep sleep:** review existing K8 sleep/wake code against this PCB,
-  Cypress behavior and accepted SPI/power constraints; do not equate RGB
-  blanking with MCU sleep or claim measured savings without measurements.
+Every implementation starts with a search for existing code, then comparison,
+then a justified choice between reuse, adaptation and new code. Include license,
+hardware, memory and timing implications; prefer a compatible existing solution.
+
+- **VIA:** compare existing original-K8 support and endpoint/RAM cost.
+- **MCU deep sleep:** compare existing K8 sleep/wake with this PCB and accepted
+  SPI constraints. RGB blanking is not MCU sleep; no measured savings are claimed.
 - **Modern OpenRGB Community Module:** evaluate migration while retaining
-  packet validation, individual colours and profile behavior.
-- **Current upstream migration:** compare the existing K8 fork and current
-  SonixQMK/Contrib before considering a new port. Do not transplant unrelated
-  retry, GPIO or Flash policies into the accepted firmware.
-- **Protocol/HID review when functionally needed:** resolve `B6 51 79` meaning
-  and compare existing sixth-key work against the original K8 evidence. No
-  production fix is implied solely by another driver's labels.
+  validation, individual colours and profile behavior.
+- **Current upstream migration:** compare the original-K8 fork and current
+  SonixQMK/Contrib before a new port. Do not transplant unrelated GPIO, retry or
+  Flash policies into accepted firmware.
+- **Protocol/HID review when needed:** resolve event `B6 51 79` and compare
+  existing sixth-key implementations against module evidence. External labels
+  alone do not justify a production behavior change.
 
 ## Upstream contribution policy
 
-Do not propose duplicate PRs for the already-merged RAW RX check or the existing
-Direct brightness option. Do not present NO_LED handling or native K8 Bluetooth
-as first implementations. Coordinate overlapping RGB and nested-unlock work
-with existing PRs rather than opening redundant alternatives.
+Do not propose duplicate PRs for the already-existing RAW RX check or Direct
+brightness option. Do not present NO_LED handling or K8 Bluetooth as first
+implementations. Coordinate overlapping RGB/nested-unlock work with existing PRs.
 
-Potential future contributions are the unaddressed parts of packet validation,
-focused legacy event-ordering evidence/tests, or a maintainers-approved
-board-specific integration/profile-store abstraction. First compare each
-candidate against the current target and existing PRs. No PR is created now.
+Possible contributions are unaddressed packet validation, focused legacy USB
+ordering evidence/tests, or a maintainers-approved board/profile-store abstraction.
+First compare the current target and existing PRs. No PR is created at this stage.
 
-FIX3A remains HOLD; FIX3B.2/FIX3C stay backlog without separate experimental
-images unless needed for a concrete functional goal. Existing safety limits,
-240-byte SRAM reserve and stack reservations remain unchanged.
+FIX3A stays HOLD; FIX3B.2/FIX3C stay backlog unless a concrete functional goal
+requires them. Flash brownout/endurance, host wake and other
+[known limitations](KNOWN_LIMITATIONS.md) remain explicit.

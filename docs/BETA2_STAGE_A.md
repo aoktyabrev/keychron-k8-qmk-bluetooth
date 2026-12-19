@@ -5,7 +5,8 @@
 This candidate separates the functional RGB firmware from optional Bluetooth
 Feature diagnostics. It does not change transport/recovery policy, RGB, keymaps,
 OpenRGB, USB identities, profile format, write algorithms or write admission.
-The accepted beta.1 image and tag remain unchanged.
+The accepted beta.1 image and tag remain unchanged. Stage A subsequently passed
+owner acceptance 7/7; its original accepted artifacts are retained.
 
 `FUNCTIONAL_RGB_RAM` now permits `K8_BLUETOOTH_DEBUG=no`. Other diagnostic
 stages retain their existing debug requirement. The existing descriptor and EP0
@@ -55,7 +56,7 @@ This adapts the ELF-symbol release gate already used by
 The implementation here also checks descriptors and this fork's memory map;
 it does not import the other project's transport or build matrix.
 
-## Short owner acceptance
+## Recorded owner acceptance
 
 1. Verify the candidate checksum; retain the original beta.1 rollback image.
    A full flash may remove saved profiles; no profile-preserving updater is provided.
@@ -65,7 +66,8 @@ it does not import the other project's transport or build matrix.
 5. Confirm the optional Bluetooth Feature monitor reports the interface unavailable
    on production. Run it only with OpenRGB closed to avoid host-tool contention.
 
-No repeated long qualification is requested. Builds and descriptor checks are
+The checklist records the accepted Stage A scope; it is not a request to repeat
+qualification during build/documentation work. Builds and descriptor checks are
 software evidence, not hardware acceptance. Timing changes from removing debug
 callbacks still require this short check. Previously documented recovery-policy
 limitations and Flash brownout/endurance limits remain. Stage B is not included.

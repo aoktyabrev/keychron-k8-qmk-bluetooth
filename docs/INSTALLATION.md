@@ -4,6 +4,12 @@ Install only on the hardware described in the README. A 64 KiB image is not
 interchangeable with a K8 Pro/Max/other-MCU image. Back up personal colour
 schemes externally: a full update can erase all onboard profiles.
 
+Download the firmware package from [GitHub Releases](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases).
+The currently published beta.1 and intended beta.2 payloads are distinct; always
+use the checksum for the package you downloaded. The PowerShell filename below
+is the published beta.1 example. GitHub-generated Source code archives are not
+firmware packages, and CI artifacts are not automatically hardware-qualified.
+
 1. Extract the release archive. Run `py -3 .\verify_package.py` in PowerShell.
    Independently check `Get-FileHash .\firmware\keychron-k8-v1.0.0-beta.1.bin -Algorithm SHA256`
    against the release checksum. Do not install an image with a different hash.

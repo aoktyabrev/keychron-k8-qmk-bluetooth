@@ -1,6 +1,19 @@
 # Changelog
 
-## v1.0.0-beta.1 — publication candidate
+## v1.0.0-beta.2 — preparation, not yet published
+
+- Stage A: debug-disabled production while retaining separate intentional diagnostics;
+  owner acceptance 7/7.
+- Stage B: explicit transport-fault results, bounded release recovery and fresh HID
+  admission after DISCONNECTED, with startup/slot/OS safety barriers; owner acceptance 6/6.
+- Stage C: shared production wrapper, one pinned read-only CI job and owner-facing guides.
+  CI syntax is checked locally; remote workflow success is not claimed.
+- Intended release BIN remains original accepted Stage B, SHA256
+  `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
+- No firmware-source, runtime or production-compiler-option changes in Stage C;
+  generated version metadata can differ in validation builds.
+
+## v1.0.0-beta.1 — published
 
 - Public source, dependency provenance, documentation and source distribution.
 - Explicit owner-approved GPL-2.0-or-later scope and SPDX sidecars; inherited licenses and production source bytes retained.

@@ -1,7 +1,9 @@
 # Known limitations
 
-These apply to the accepted v0.7.1-alpha image proposed as the unchanged binary
-basis of v1.0.0-beta.1. Release preparation does not extend hardware qualification.
+These apply to the beta.2 source line and intended accepted Stage B payload.
+Owner acceptance covers Stage A 7/7 and Stage B 6/6 on one keyboard; build and
+documentation work does not extend that qualification. Beta.1 remains available
+as its original historical image.
 
 - Testing covers one original Keychron K8 J3 RGB Hot-Swap ANSI, SN32F248BF,
   PCB `RGB_FTCB_SFGKB Ver2.0_20200701`, rear marking `SFKKBT5003-K8-RGBFTCB`.
@@ -32,10 +34,23 @@ basis of v1.0.0-beta.1. Release preparation does not extend hardware qualificati
   module-specific Apple vendor usages have not been qualified. Related upstream
   sixth-key work is a reference for future comparison, not a confirmed defect
   or fix on this keyboard.
+- Ordinary HID after a recoverable local TX fault no longer requires a new
+  CONNECTED event. DISCONNECTED permits fresh attempts only through local safety
+  barriers. UNKNOWN and unresolved FAILURE remain gated. Failed slot/OS commands
+  require a corresponding successful explicit command or normal route startup;
+  there is no automatic control replay. Local completion is not a wire ACK.
+- Hardware acceptance does not establish every host's reconnect/wake behavior,
+  first-key delivery, all transport-fault sequences or delivery of neutral frames
+  when the host/module is unavailable. Fault/timeout injection is host-model
+  evidence; do not treat it as a measured RF result.
+- Beta.2 production excludes Bluetooth Feature diagnostics. Beta.1 included them
+  and could expose the last attempted Bluetooth keyboard report to a USB client
+  with access to that interface. OpenRGB remains available in beta.2 production.
 - macOS-specific Mission Control/Launchpad and other host shortcuts have not
   been verified by this project on the target OS. Screen brightness depends on
   the host OS and display.
-- Static SRAM remaining beyond data and reserved stacks is 240 bytes; MSP and
+- Static SRAM remaining beyond data and reserved stacks is 648 bytes in beta.2
+  production (beta.1 had 240 bytes); MSP and
   PSP reservations are 1024 and 2048 bytes. This is not a guarantee of all runtime
   stack margins. Stack sizes must not be reduced to add features.
 - RGB readback verifies the software colour buffer, not physical PWM waveforms.

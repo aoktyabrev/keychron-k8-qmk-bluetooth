@@ -11,10 +11,17 @@ overlays do not edit user colours. Profile/session code snapshots settings and
 uses PG-only sealed COW storage. The QMK EEPROM interface is RAM-backed;
 the dedicated store is separate and guarded by the profile linker script.
 
-The accepted image includes read-only Bluetooth Feature diagnostics. Private
-development tools, alternate diagnostic candidates and original factory machine
-code are excluded. Public sources preserve the runtime bytes used by the
-accepted build, including its existing compile-time options.
+Beta.2 production excludes the optional Bluetooth Feature interface and retained
+diagnostic keyboard reports while preserving runtime metrics and stack probes.
+The adapter consumes explicit per-step TX results, keeps radio observations
+separate, and uses bounded neutral batches plus keys-up/startup/slot/OS barriers.
+The original asynchronous SPI transport and qualified profile-write path remain.
+See [Stage B](BETA2_STAGE_B.md) for recovery policy and evidence limits.
 
-See BUILD.md for memory addresses and limits, PROVENANCE.json for dependency
-mapping, and ATTRIBUTION.md for inherited code and prior related implementations.
+Private development tools, optional diagnostic candidates and original factory
+machine code are not release payloads. Historical beta.1 included Feature
+diagnostics; its source, BIN and provenance remain unchanged.
+
+See [BUILD.md](BUILD.md) for addresses and limits, [PROVENANCE.json](PROVENANCE.json)
+for the historical dependency mapping and [ATTRIBUTION.md](ATTRIBUTION.md) for
+inherited code and related implementations.

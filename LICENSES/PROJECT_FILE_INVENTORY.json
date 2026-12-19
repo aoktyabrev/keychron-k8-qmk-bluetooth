@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "docs/K8_ROADMAP.md",
-      "sha256": "8c6d9b6f82d8fa91e08c648172891ded8416f88decb5502f8cc5665d56b0ce6d",
+      "sha256": "c487df4c573e418c0f251498c11eb4224f273408be78b98990e29955ec446ea8",
       "explicit_notice": false,
       "owner_grant_applies": true,
       "license": "GPL-2.0-or-later",
@@ -1091,7 +1091,7 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "sha256": "2964a3a36e94e19d4ce21ba7bf92f5cbb6c017178996ad426e4af91be81bd3af",
+      "sha256": "c25afe97c001fd1b2dca150b4649861f2149ed97192f40d656dd4566f5b3a2c7",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1103,7 +1103,7 @@
     },
     {
       "path": "docs/ATTRIBUTION.md",
-      "sha256": "27981da23d0d49be7200672597ac4971e615622eebd979cfaa78a231a65257aa",
+      "sha256": "5324b85fdc6812ddbc5313a1b0c05d59dd00bd836aa3e24ee3a2c757e64b51a2",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1115,7 +1115,7 @@
     },
     {
       "path": "docs/BLUETOOTH.md",
-      "sha256": "c5e05c9214bd672991eb222556df5d19b4d30a91a2e2e62b301694e1cd0c908b",
+      "sha256": "f409cd35d60f08f9690bb17b50546ea63ce8370b5a913d355acc512d731ec0ab",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1127,7 +1127,7 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "8d6b74f7cd0511bef9a10527be949d049a4476aa89d72eacacb9cfa30572f4e0",
+      "sha256": "82b996f250f12a1251df2b733cecbb8eb55b2c74a70f7f17fc4cc6ad00359ec6",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1139,7 +1139,7 @@
     },
     {
       "path": "docs/INSTALLATION.md",
-      "sha256": "f50fab4f6b89873033e1897e7a73e380420a4a664d066f77d5c0ea1cdc9a061f",
+      "sha256": "980ade432e3b6684c949eee4ca706eb1410e935fb41d29b9cdb04004301507de",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1163,7 +1163,7 @@
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
-      "sha256": "00a741ddae51cc5aedb46b184cb1f7f232c8607de1f788ad2526394cc0212f70",
+      "sha256": "7421882d08c22e6bf8520aa351adad3f7d02ac9d63fa7095a3950b9a536f6f3c",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1175,7 +1175,7 @@
     },
     {
       "path": "docs/LICENSING.md",
-      "sha256": "2aa98fcb413135cb1751fb89ffee7710214103c3dcdc29da096022c88845c303",
+      "sha256": "cdb08fb94902233d6ef69da2b969d1dff40302ab6ceaecc6a665638b62e1469c",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1235,7 +1235,7 @@
     },
     {
       "path": "docs/TESTING.md",
-      "sha256": "a131aa1d4214f5338b44d6bb542b00688db4513f7bc95e36ca24be1d98f9498b",
+      "sha256": "c2a4d374553aa99acacfc1a7c6876708699df1b8179235ed61ac06c41dbc3036",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1279,7 +1279,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "1017546f371f56414b38dab15d78669ccab0edc8ce9be64053a75f4b96958aaf",
+      "sha256": "ff5c97b0506e17ca5eb02c4f389dd3a80a93d26242bec5e20261c3bbeecca31d",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1291,7 +1291,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "3e6b3a48a902bd94c80e3258356791bf1ba9720e52295d8f981ee33afe7a1ae9",
+      "sha256": "74a7471f26815a98dd416dbaa914400e95f3cbbe22b66c0b64e6f467860e5792",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,

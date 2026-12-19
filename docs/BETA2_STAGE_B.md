@@ -5,7 +5,10 @@
 Baseline: Stage A commit `2b96e9c1695f82eb914b3593e7af2c7eca6b781f`,
 owner hardware acceptance 7/7, original production BIN SHA256
 `68a52c72950ea1bd40e0f838679221033b03e748f4478d0256a168620955d982`.
-Retain that image unchanged for rollback. Stage B is a new candidate.
+Retain that image unchanged for rollback. Stage B subsequently passed owner
+acceptance 6/6. Its original accepted BIN SHA256 is
+`9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
+No raw RF timing or wire-level measurements are inferred from that acceptance.
 
 ## Causal changes
 
@@ -88,8 +91,9 @@ security exclusion, OpenRGB descriptors, Flash layout, PG guards, BIN/ELF payloa
 and unchanged MSP/PSP reservations. No Flash, storage, RGB, USB, mapping, battery
 indication or deep-sleep implementation changes are included.
 
-## Short owner acceptance and limits
+## Recorded owner acceptance and limits
 
+The following checklist records the owner-accepted scope, not a new test request.
 Verify package checksums and retain Stage A rollback. Full flashing may erase
 profiles; no qualified profile-preserving updater is supplied.
 

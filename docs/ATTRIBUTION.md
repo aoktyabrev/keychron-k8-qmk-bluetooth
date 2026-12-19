@@ -74,6 +74,23 @@ inspected predecessors. That search result is not a priority, patent or
 uniqueness claim. COW, CRC, generation counters, overlays and bounded queues
 are established techniques.
 
+## Beta.2 adaptations after comparison
+
+The original implementation relationships above describe the accepted beta.1
+lineage. Beta.2 deliberately adapts two reviewed Goya approaches:
+
+- HID admission after DISCONNECTED follows its [ITON send policy](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/drivers/bluetooth/iton_bt.c#L259-L330),
+  retaining this fork's stricter local startup, slot, control and release barriers.
+  The asynchronous SPI driver is not replaced. See [Stage B](BETA2_STAGE_B.md).
+- A shared local/CI build entry point, ELF debug-symbol rejection and checksums
+  follow its [release script](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/keyboards/keychron/k8/release/build_all.sh)
+  and [workflow](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/.github/workflows/k8-ci.yml).
+  This project uses one supported ANSI target and its accepted pinned toolchain.
+
+These are documented policy/build-pattern adaptations, not literal imports of
+Goya's driver or a claim of first implementation. Existing source copyright
+notices and licenses remain unchanged.
+
 Future development starts with existing implementations and a comparison of
 hardware, licenses, memory, timing and maintenance cost. Using or adapting a
 compatible solution is preferred over recreating it without justification.

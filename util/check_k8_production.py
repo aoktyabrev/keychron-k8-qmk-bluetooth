@@ -15,6 +15,16 @@ import re
 import subprocess
 
 
+# Public QMK USB ABI from accepted Stage B; no private baseline ELF required.
+EXPECTED_USB = {
+    'DeviceDescriptor': bytes.fromhex('120100020000004034340efe010001020001'),
+    'ConfigurationDescriptor': bytes.fromhex('09025b00030100a0fa0904000001030101000921110100012240000705810308000a09040100020300000009211101000122220007058203400001070503034000010904020001030000000921110100012232000705840320000a'),
+    'RawReport': bytes.fromhex('0660ff0961a1010962150026ff009540750881020963150026ff00954075089102c0'),
+    'KeyboardReport': bytes.fromhex('05010906a101050719e029e7150025019508750181029501750881010507190029ff150026ff00950675088100050819012905950575019102950175039101c0'),
+    'SharedReport': bytes.fromhex('05010980a101850319012ab700150126b700950175108100c0050c0901a101850419012aa002150126a002950175108100c0'),
+}
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -55,7 +65,7 @@ class Elf:
         raise ValueError('No file-backed symbol: ' + name)
 
 
-def configuration(data):
+def configuration(data, raw_length):
     normalized = bytearray(data)
     interface = None
     endpoints = []
@@ -66,6 +76,7 @@ def configuration(data):
         if kind == 4:
             interface = data[pos+2]
         if kind == 0x21 and interface == 1:
+            require(int.from_bytes(data[pos+7:pos+9], 'little') == raw_length, 'RAW report length mismatch')
             normalized[pos+7:pos+9] = b'\0\0'  # Only RAW report length may change.
         if kind == 5:
             endpoints.append((data[pos+2], int.from_bytes(data[pos+4:pos+6], 'little')))
@@ -78,10 +89,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--elf', type=Path, required=True)
     parser.add_argument('--bin', type=Path, required=True)
-    parser.add_argument('--baseline-elf', type=Path, required=True)
+    parser.add_argument('--baseline-elf', type=Path, help='Optional historical debug-enabled beta.1 ELF comparison')
     parser.add_argument('--diagnostic', action='store_true')
     args = parser.parse_args()
-    elf, baseline = Elf(args.elf), Elf(args.baseline_elf)
+    elf = Elf(args.elf)
+    baseline = Elf(args.baseline_elf) if args.baseline_elf else None
     sensitive = ('last_tx', 'k8_debug_get_buf', 'k8_debug_set_buf',
                  'k8_bt_debug_get_report', 'k8_bt_debug_task')
     for name in sensitive:
@@ -91,17 +103,27 @@ def main():
         require(not any(size == 17 for _, size in elf.symbols.get('last_rx', [])), 'Saved RX frame in production')
         for name in ('snapshots', 'events'):
             require(name not in elf.symbols, 'Diagnostic buffer in production: ' + name)
+    expected = {name: baseline.data(name) if baseline else data for name, data in EXPECTED_USB.items()}
     for name in ('DeviceDescriptor', 'KeyboardReport', 'SharedReport'):
-        require(elf.data(name) == baseline.data(name), name + ' changed')
-    raw, old = elf.data('RawReport'), baseline.data('RawReport')
+        require(elf.data(name) == expected[name], name + ' changed')
+    raw = elf.data('RawReport')
     feature = bytes.fromhex('096495207508b182')
-    require(old[-9:-1] == feature, 'Unexpected baseline Feature descriptor')
-    require(raw == (old if args.diagnostic else old[:-9] + old[-1:]), 'RAW HID ABI changed')
-    config, endpoints = configuration(elf.data('ConfigurationDescriptor'))
-    old_config, old_endpoints = configuration(baseline.data('ConfigurationDescriptor'))
+    old = expected['RawReport']
+    if baseline:
+        require(old[-9:-1] == feature, 'Unexpected baseline Feature descriptor')
+        production_raw = old[:-9] + old[-1:]
+    else:
+        production_raw = old
+    expected_raw = production_raw[:-1] + feature + production_raw[-1:] if args.diagnostic else production_raw
+    require(raw == expected_raw, 'RAW HID ABI changed')
+    config, endpoints = configuration(elf.data('ConfigurationDescriptor'), len(raw))
+    old_config, old_endpoints = configuration(expected['ConfigurationDescriptor'], len(old))
     require(config == old_config and endpoints == old_endpoints, 'USB configuration/endpoints changed')
     require((0x03, 64) in endpoints and (0x82, 64) in endpoints, 'OpenRGB endpoints missing')
     require(elf.data('DeviceDescriptor')[8:12] == bytes.fromhex('34340efe'), 'VID/PID changed')
+    if not args.diagnostic:
+        for name in ('console_task', 'ConsoleReport', 'iton_bt_log'):
+            require(name not in elf.symbols, 'Debug console in production: ' + name)
     flash_end, ram = 0, []
     for name, section in elf.sections.items():
         size, vma, lma = (section[k] for k in ('size', 'vma', 'lma'))
@@ -129,6 +151,7 @@ def main():
     for name in ('.profile_payload', '.eeprom_payload', '.service_payload'):
         require(elf.sections.get(name, {'size': 0})['size'] == 0, 'Unexpected reserved payload')
     require(elf.sections['.mstack']['size'] == 1024 and elf.sections['.pstack']['size'] == 2048, 'Stack allocations changed')
+    require(elf.sections['.heap']['size'] >= (240 if args.diagnostic else 648), 'SRAM reserve below accepted budget')
     image = args.bin.read_bytes()
     flag = elf.sections['.flag']
     require((flag['vma'], flag['lma'], flag['size']) == (0xFFFC, 0xFFFC, 4), 'Flag moved')

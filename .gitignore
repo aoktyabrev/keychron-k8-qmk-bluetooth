@@ -10,3 +10,6 @@ results/
 *.d
 *.lst
 *.su
+
+/dist/
+/quantum/version.h

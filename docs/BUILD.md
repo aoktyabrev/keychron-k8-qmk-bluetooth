@@ -147,19 +147,27 @@ rejects sensitive debug symbols and unqualified Flash APIs, and verifies BIN/ELF
 payload correspondence. Empty profile sections do not guarantee preservation
 by a full-BIN updater.
 
-The intended beta.2 release payload remains the original accepted Stage B file:
+The prepared beta.2 release payload remains the original accepted Stage B file:
 
 - Source commit: `3ea63b66b988c6e1b26ce8abb9f9f8b63d34cfe8`.
 - BIN SHA256: `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
 - Embedded version: `v1.0.0-beta.1-2-g3ea63b`.
 - Owner acceptance: Stage A 7/7 and Stage B 6/6; not instrumental RF measurements.
 
-Local wrapper validation produced a different BIN hash because the generated
-QMK version string identifies the newer source commit. Loadable code/data and
-normalized compiler flags matched Stage B; the differences were confined to
-that metadata string. This build does not replace the accepted payload. Future
-commits/tags can change metadata again; no universal byte-identical rebuild
-claim is made. Exact local comparison details are recorded in the Stage C report.
+The Stage C verification build at `1929d0ec94b4f9d4cb5958a943ab809e3198be41`
+has SHA256 `c2bb124282dfad695232f6ace62a4bf61eef187a04451a8a5869bf02ec105300`.
+Exactly seven bytes differ from the accepted BIN, all in the generated QMK
+version string (`v1.0.0-beta.1-2-g3ea63b` versus
+`v1.0.0-beta.1-5-g1929d0`). Code/data and normalized compiler flags matched.
+The verification build does not replace the accepted payload. Future commits
+or tags can change metadata again; byte-identical reproducibility is not claimed.
+
+The release includes expanded pinned dependency sources and recorded accepted
+compile-input hashes. See [source archive instructions](SOURCE_ARCHIVE.md) and
+[beta.2 provenance](BETA2_PROVENANCE.json). The original global generated
+`quantum/version.h` was overwritten by later validation builds; its current
+contents are not presented as the accepted Stage B header. Its generator and
+the accepted embedded version are provided. This does not change the packaged BIN.
 
 ## CI and reused approach
 

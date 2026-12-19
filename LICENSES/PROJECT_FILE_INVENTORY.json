@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "docs/K8_ROADMAP.md",
-      "sha256": "c487df4c573e418c0f251498c11eb4224f273408be78b98990e29955ec446ea8",
+      "sha256": "e82f69704a9e9831eba3978d577d1631ca198365d871a9e9f18d4e78e02e649a",
       "explicit_notice": false,
       "owner_grant_applies": true,
       "license": "GPL-2.0-or-later",
@@ -1127,7 +1127,7 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "82b996f250f12a1251df2b733cecbb8eb55b2c74a70f7f17fc4cc6ad00359ec6",
+      "sha256": "901fd86c40bbcabce7a2b86fc77f9b666c5ad47291a5b5d12c0de2a3ea2a44db",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1139,7 +1139,7 @@
     },
     {
       "path": "docs/INSTALLATION.md",
-      "sha256": "980ade432e3b6684c949eee4ca706eb1410e935fb41d29b9cdb04004301507de",
+      "sha256": "3448e7a0a2c07e3c5e74023d62235cd36828c45159173136c159f717b825dea1",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1175,7 +1175,7 @@
     },
     {
       "path": "docs/LICENSING.md",
-      "sha256": "cdb08fb94902233d6ef69da2b969d1dff40302ab6ceaecc6a665638b62e1469c",
+      "sha256": "49c7f0cc4d94242711d081f46b5fe1fe99acf629fc33ad4608db11d0ce3c882e",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1211,7 +1211,7 @@
     },
     {
       "path": "docs/RECOVERY.md",
-      "sha256": "58ffd0712e328ce706557bbfdf94ae96c27a6a9bfa64241a22998486e3b2e5d9",
+      "sha256": "091b81ccbfea174fd1919c1481d1e57522f5e70c71503288b70d8945b0ae7e7e",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1279,7 +1279,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "ff5c97b0506e17ca5eb02c4f389dd3a80a93d26242bec5e20261c3bbeecca31d",
+      "sha256": "52080e2fd28955313ba79d501e198a988f2ace544e0c13e9647ee696db582d2b",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1291,7 +1291,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "74a7471f26815a98dd416dbaa914400e95f3cbbe22b66c0b64e6f467860e5792",
+      "sha256": "933d6da16d6e30ae294057eb978f221f92ffb4179a5a6243ded45eefaf98e8ad",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1327,7 +1327,7 @@
     },
     {
       "path": "RELEASE_NOTES.md",
-      "sha256": "4379cdb01469b1cfb722e74986db7a19f0a36bec13c268fc7bedd99cd0ca9d11",
+      "sha256": "c505bad9867dac8abde889b39f08300d0688e63d5524fc5770580e4c848b7808",
       "explicit_notice": false,
       "scope": "new public documentation/packaging or test runner",
       "owner_grant_applies": true,
@@ -1402,6 +1402,17 @@
       "copyright_holder": "Artem Oktyabrev",
       "copyright_year": 2026,
       "digest_omitted": "Self-reference avoided."
+    },
+    {
+      "path": "docs/BETA2_PROVENANCE.json",
+      "sha256": "f27807c5af57eca88735e5e12662e4beb1343bcb69967fc644f106e2f71ed258",
+      "explicit_notice": false,
+      "owner_grant_applies": true,
+      "license": "GPL-2.0-or-later",
+      "notice_basis": "adjacent SPDX .license file",
+      "license_sidecar": "docs/BETA2_PROVENANCE.json.license",
+      "copyright_holder": "Artem Oktyabrev",
+      "copyright_year": 2026
     }
   ],
   "owner_approval": {

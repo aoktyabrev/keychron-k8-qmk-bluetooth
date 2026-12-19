@@ -1,6 +1,6 @@
 # Keychron K8 roadmap
 
-## Current state: prepare beta.2 for release
+## Current state: beta.2 prepared locally
 
 Beta.1 is published. The firmware and Contrib repositories are available with
 retained upstream attribution and pinned dependency revisions.
@@ -21,10 +21,13 @@ The intended beta.2 payload is the original accepted Stage B BIN, SHA256
 Build tooling and documentation do not replace that file. Production has 648
 bytes remaining SRAM and unchanged 1024/2048-byte stack reservations.
 
-**Next, with explicit owner approval:** final release preparation using the
-accepted payload, current corresponding source/dependencies, licenses, checksum
-manifest and release notes. Tagging, push, publication and remote CI execution
-are separate actions; none is implied by local Stage C completion. No new
+**Stage D — local release preparation:** the accepted payload, corresponding
+source/dependencies, licenses, manifests and release notes are packaged without
+rebuilding firmware.
+
+**Next, with explicit owner approval:** fast-forward publication of the prepared
+branch, a real remote CI run, the proposed beta.2 tag and release assets. Tagging, push, publication and remote CI execution
+are separate actions; none is implied by local package readiness. No new
 functional work or repeated hardware qualification is requested here.
 
 ## Future functional work, outside beta.2

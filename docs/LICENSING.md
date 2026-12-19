@@ -56,11 +56,13 @@ The published beta.1 corresponding-source package and historical
 remain beta.1 provenance records. They do not claim to identify the later beta.2
 runtime changes. The Contrib revision mapping and third-party licenses remain unchanged.
 
-Before beta.2 publication, its corresponding-source package must contain the
-accepted Stage B firmware sources, required pinned library sources, linker/config
-files, current build tooling/instructions and all applicable notices. Assemble
-and validate that release-specific archive during final release preparation;
-Stage C does not publish or replace release archives.
+The prepared beta.2 corresponding-source archive contains the accepted Stage B
+firmware source bytes, expanded pinned library sources, linker/config files,
+build tooling/instructions and applicable notices. Recorded compiler dependency
+hashes verify the retained inputs; non-firmware release documentation/tooling can
+be newer than the firmware source commit. The release commit and dependency
+revisions are recorded in the packaged `BUILD_INFO.json` and `SOURCE_PACKAGE.json`.
+No private Git database is needed to obtain the included source files.
 
 The intended beta.2 BIN remains the original hardware-accepted Stage B file.
 Builds of later tooling/documentation commits can differ in generated version

@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0-beta.2 — preparation, not yet published
+## v1.0.0-beta.2 — prepared locally, publication pending
 
 - Stage A: debug-disabled production while retaining separate intentional diagnostics;
   owner acceptance 7/7.
@@ -10,7 +10,9 @@
   CI syntax is checked locally; remote workflow success is not claimed.
 - Intended release BIN remains original accepted Stage B, SHA256
   `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
-- No firmware-source, runtime or production-compiler-option changes in Stage C;
+- Stage D: original accepted BIN, corresponding source, notices and checksums
+  packaged locally; no release rebuild or new hardware qualification.
+- No firmware-source, runtime or production-compiler-option changes in Stages C/D;
   generated version metadata can differ in validation builds.
 
 ## v1.0.0-beta.1 — published

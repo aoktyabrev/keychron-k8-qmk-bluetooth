@@ -1,0 +1,41 @@
+{
+  "release": "v1.0.0-beta.2",
+  "publication": "pending owner approval; no tag created during local preparation",
+  "firmware_source_commit": "3ea63b66b988c6e1b26ce8abb9f9f8b63d34cfe8",
+  "final_release_commit": "Resolved in packaged BUILD_INFO.json and SOURCE_PACKAGE.json",
+  "binary_sha256": "9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454",
+  "binary_rebuilt_for_release": false,
+  "embedded_version": "v1.0.0-beta.1-2-g3ea63b",
+  "stage_a_commit": "2b96e9c1695f82eb914b3593e7af2c7eca6b781f",
+  "stage_c_commits": [
+    "8a045c8de8b48c5c7e97c6a1d94578d6fac87ec5",
+    "56dff2ab6f7dfcbeee1fca059b1ec4cec333f6c8",
+    "1929d0ec94b4f9d4cb5958a943ab809e3198be41"
+  ],
+  "owner_acceptance": {
+    "stage_a": "7/7 PASS",
+    "stage_b": "6/6 PASS",
+    "basis": "User-reported functional checks on one original K8; no instrumental RF, brownout or endurance claims."
+  },
+  "remote_ci": "pending",
+  "stage_c_validation": {
+    "status": "PASS locally",
+    "binary_sha256": "c2bb124282dfad695232f6ace62a4bf61eef187a04451a8a5869bf02ec105300",
+    "embedded_version": "v1.0.0-beta.1-5-g1929d0",
+    "different_bytes": 7,
+    "difference_scope": "QMK version string only",
+    "code_data_and_normalized_compiler_flags": "identical",
+    "byte_identical_reproducibility_claimed": false
+  },
+  "memory": {
+    "application_end": "0xE168",
+    "flash_headroom": 3736,
+    "data": 1364,
+    "bss": 3104,
+    "MSP": 1024,
+    "PSP": 2048,
+    "residual_sram": 648
+  },
+  "historical_beta1_provenance": "PROVENANCE.json; not overwritten",
+  "generated_version_header": "Original Stage B global header was not retained; the generator and accepted embedded QMK version are supplied, not a reconstruction claim."
+}

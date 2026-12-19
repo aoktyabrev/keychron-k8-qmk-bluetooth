@@ -4,12 +4,14 @@ Give the **original Keychron K8 RGB** QMK controls, native Bluetooth, OpenRGB
 per-key lighting and **four onboard RGB profiles** that work without OpenRGB.
 Use the keyboard over USB or Bluetooth, including RGB on battery power.
 
-**[Download published firmware — v1.0.0-beta.1](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.1)**
+**[Firmware package — v1.0.0-beta.2](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.2)**
 
-This branch prepares **v1.0.0-beta.2** with production diagnostics disabled and
-improved Bluetooth recovery. Its intended firmware has passed owner acceptance
-(Stage A 7/7, Stage B 6/6); the beta.2 release package is not published yet.
-The download above is the existing beta.1 release. See the [changelog](CHANGELOG.md).
+The beta.2 package is prepared locally; publication and remote CI are pending.
+The link above becomes available after publication. The existing
+[beta.1 release](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.1)
+remains unchanged. Beta.2 removes production Bluetooth diagnostics and improves
+recovery, with owner acceptance Stage A 7/7 and Stage B 6/6.
+See [release notes](RELEASE_NOTES.md).
 
 ## Supported hardware
 

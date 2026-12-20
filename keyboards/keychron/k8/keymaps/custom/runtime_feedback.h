@@ -9,7 +9,9 @@ void k8_feedback_slot(uint8_t slot);
 void k8_feedback_battery_requested(void);
 bool k8_feedback_key(uint16_t key, keyrecord_t *record);
 void k8_feedback_indicators(void);
+#ifdef K8_BLUETOOTH_DEBUG
 void k8_feedback_diag(uint8_t payload[24]);
 bool k8_feedback_test_idle(uint32_t now, bool bluetooth, bool idle);
+#endif
 bool k8_feedback_sleep_disabled(void);
 void k8_feedback_set_sleep_disabled(bool disabled);

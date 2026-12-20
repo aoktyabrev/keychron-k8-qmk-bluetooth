@@ -3,8 +3,6 @@
 #include "quantum.h"
 bool k8_factory_process(uint16_t keycode, keyrecord_t *record);
 void k8_factory_task(void);
-void k8_factory_status(uint8_t code);
-void k8_factory_indicators(void);
 bool k8_factory_idle(void);
 bool k8_factory_effect_locked(void);
 void k8_factory_set_effect_locked(bool locked);

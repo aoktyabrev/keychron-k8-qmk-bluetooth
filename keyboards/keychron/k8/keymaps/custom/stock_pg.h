@@ -3,9 +3,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Candidate media implementation. No caller in the accepted custom build.
- * Qualified R2 PG64 is reused by explicit Cable-only v0.7 profile actions.
- * PG replacement/locality and power-fail behavior require hardware admission.
+/* Program-only (PG) 64-byte page replacement in F000..F9FF, used by the
+ * Cable-only profile save. There is no page/mass erase (PER/MER) path.
+ * Verified on hardware at normal power; brown-out and endurance are not.
  * The caller must quiesce PWM, matrix and SPI and establish stable power.
  * Poll limits cannot interrupt a hardware stall of the CPU/bus.
  */

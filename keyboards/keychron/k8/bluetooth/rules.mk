@@ -19,8 +19,11 @@ endif
 $(eval SRC = $(filter-out ../../../drivers/led/sn32/matrix_sn32f24xx.c,$(value SRC)))
 SRC += drivers/led/sn32/matrix_sn32f24xx.c
 SRC += $(addprefix keyboards/keychron/k8/bluetooth/,\
-    bluetooth.c bt_protocol.c bt_transport.c bt_spi_sn32.c bt_state.c bt_debug.c \
-    bt_metrics.c bt_eeprom_ram.c bt_rx_capture.c bt_rgb_boot.c bt_stack_probe.c)
+    bluetooth.c bt_protocol.c bt_transport.c bt_spi_sn32.c bt_state.c \
+    bt_usb.c bt_eeprom_ram.c bt_rgb_boot.c bt_stack_probe.c)
+ifeq ($(K8_BLUETOOTH_DEBUG),yes)
+    SRC += $(addprefix keyboards/keychron/k8/bluetooth/,bt_debug.c bt_metrics.c bt_rx_capture.c)
+endif
 EXTRAINCDIRS += keyboards/keychron/k8/bluetooth
 USE_CHIBIOS_CONTRIB = yes
 

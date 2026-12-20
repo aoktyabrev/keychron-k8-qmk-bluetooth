@@ -5,6 +5,7 @@
  * RGB only; matrix/PWM/SPI keep running. No unverified MCU/RF sleep writes.
  */
 #include "runtime_feedback.h"
+#include "bluetooth.h"
 #include "rgb_matrix.h"
 #include "timer.h"
 #include "bt_state.h"
@@ -24,7 +25,6 @@ static struct {
 } feedback;
 _Static_assert(sizeof(feedback) <= 24, "feedback SRAM budget");
 
-static bool fn_down(void) { return (layer_state & (1u << 1)) != 0; }
 static void wake(uint32_t now) {
     feedback.flags &= ~(ASLEEP | TEST_IDLE);
     feedback.activity_at = now;
@@ -67,7 +67,7 @@ void k8_feedback_context(bool bluetooth, bool idle, bool io_idle, uint8_t slot, 
     if (!bluetooth) return;
     if (feedback.pattern && (uint32_t)(now-feedback.pattern_at) >= pattern_duration()) pattern(NONE,now);
     if ((feedback.flags & BAT_WAIT) && (uint32_t)(now-feedback.battery_at) >= 1000) feedback.flags &= ~BAT_WAIT;
-    bool combo = fn_down() && feedback.combo_keys == (KEY_S|KEY_O);
+    bool combo = k8_fn_held() && feedback.combo_keys == (KEY_S|KEY_O);
     if (combo && !feedback.combo_running) {
         feedback.combo_running = true; feedback.combo_at = now; feedback.combo_fired = false;
     } else if (!combo) feedback.combo_running = feedback.combo_fired = false;
@@ -124,9 +124,9 @@ bool k8_feedback_key(uint16_t key, keyrecord_t *record) {
     if (down) wake(timer_read32());
     uint8_t bit = key == KC_S ? KEY_S : key == KC_O ? KEY_O : 0;
     if (bit && !down && (feedback.combo_keys & bit)) { feedback.combo_keys &= ~bit; return false; }
-    if (bit && down && fn_down() && (feedback.flags & BLUETOOTH)) { feedback.combo_keys |= bit; return false; }
+    if (bit && down && k8_fn_held() && (feedback.flags & BLUETOOTH)) { feedback.combo_keys |= bit; return false; }
     if (key == KC_B) {
-        if (down && fn_down() && (feedback.flags & BLUETOOTH)) {
+        if (down && k8_fn_held() && (feedback.flags & BLUETOOTH)) {
             feedback.flags = (feedback.flags & ~(BAT_VALID|BAT_WAIT)) | BAT_HELD;
             feedback.battery = 0;
         } else if (!down) feedback.flags &= ~(BAT_HELD|BAT_WAIT|BAT_VALID);
@@ -164,6 +164,7 @@ void k8_feedback_indicators(void) {
         if (led < DRIVER_LED_TOTAL) rgb_matrix_set_color(led,value,0,0);
     }
 }
+#ifdef K8_BLUETOOTH_DEBUG
 bool k8_feedback_test_idle(uint32_t now, bool bluetooth, bool idle) {
     if (!bluetooth || !idle || !(feedback.flags & BLUETOOTH) || (feedback.flags & AUTO_DISABLED) ||
         feedback.pattern == PAIR || (feedback.flags & BAT_HELD)) return false;
@@ -179,3 +180,4 @@ void k8_feedback_diag(uint8_t payload[24]) {
     payload[19]=feedback.battery;payload[20]=feedback.last_status;payload[21]=feedback.combo_keys;
     payload[22]=1;payload[23]=0x60;
 }
+#endif

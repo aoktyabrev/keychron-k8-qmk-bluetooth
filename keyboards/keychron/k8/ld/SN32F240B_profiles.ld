@@ -1,4 +1,4 @@
-/* Functional profiles: qualified PG-only backend, explicit Cable sessions.
+/* K8 firmware layout: PG-only profile area F000..F9FF, explicit Cable sessions.
  * Derived from ChibiOS SN32F240B.ld, Copyright (C) 2006..2018 Giovanni
  * Di Sirio, Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
  * A linker region is not a hardware erase/write protection boundary.

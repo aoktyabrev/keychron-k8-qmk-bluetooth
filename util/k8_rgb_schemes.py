@@ -8,12 +8,13 @@ from pathlib import Path
 import time
 
 CONFIG=Path(__file__).with_suffix('.json')
+DIRECT_MODE=41  # OpenRGB Direct; equals PROFILE_V2_MODE_MAX in the firmware
 GROUPS={'letters','modifiers','function_keys','navigation','numbers','operators'}
 
 
 def configuration(path=CONFIG):
     data=json.loads(Path(path).read_text(encoding='utf-8'))
-    if (data.get('format')!=1 or data.get('protocol')!=13 or data.get('direct_mode')!=41 or
+    if (data.get('format')!=1 or data.get('protocol')!=13 or data.get('direct_mode')!=DIRECT_MODE or
         data.get('led_count')!=87 or len(data.get('layout',[]))!=87):raise ValueError('Unsupported K8 layout/format')
     if [led['index'] for led in data['layout']]!=list(range(87)):raise ValueError('LEDs must cover 0..86 exactly')
     for led in data['layout']:
@@ -74,10 +75,10 @@ def apply(device,data,name,emit,timeout=2000):
             raise RuntimeError('Physical ANSI LED mapping differs; stopped before SET')
     mode=raw.write(b'\x04')
     # H/S and speed remain the current values. save=0 never requests EEPROM.
-    response=raw.write(bytes((7,mode[3],mode[4],brightness,41,mode[2],0)))
+    response=raw.write(bytes((7,mode[3],mode[4],brightness,DIRECT_MODE,mode[2],0)))
     if response[62]!=50:raise RuntimeError('Volatile Direct mode rejected')
     current=raw.write(b'\x04')
-    if current[1]!=41 or current[5]!=brightness:
+    if current[1]!=DIRECT_MODE or current[5]!=brightness:
         raise RuntimeError('Mode/brightness not applied. Enable RGB with Fn+backlight first; no retry')
     for first in range(0,87,15):
         count=min(15,87-first);payload=bytearray((9,count))
@@ -86,7 +87,7 @@ def apply(device,data,name,emit,timeout=2000):
     actual=raw.leds()
     mismatch=[i for i in range(87) if actual[i]['rgb']!=colours[i]]
     final=raw.write(b'\x04')
-    if mismatch or final[1]!=41 or final[5]!=brightness:
+    if mismatch or final[1]!=DIRECT_MODE or final[5]!=brightness:
         emit(dict(record='verification_failed',mismatched_leds=mismatch,mode=final[1],brightness=final[5]))
         raise RuntimeError('Device RGB buffer/mode readback mismatch; stopped without retry')
     result=dict(record='scheme_loaded',scheme=name,leds_verified=87,mismatches=0,

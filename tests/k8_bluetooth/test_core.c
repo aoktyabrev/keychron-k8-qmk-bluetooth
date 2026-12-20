@@ -12,8 +12,6 @@ static bool start(const bt_frame_t *f) { if (!allow_start) return false; sent[se
 static bt_hw_result_t poll(void) { return result; }
 static void abort_tx(void) { ++aborts; }
 static const bt_hw_ops_t hw = {start,poll,abort_tx};
-void bt_debug_frame(bool tx, const bt_frame_t *f) { (void)tx; (void)f; }
-void bt_debug_event(uint8_t c, uint8_t v) { (void)c; (void)v; }
 static void event(const bt_event_t *e) { ++events; last_event = *e; }
 static void complete(bt_transport_t *t, uint32_t now) { bt_transport_task(t,now); result = BT_HW_DONE; bt_transport_task(t,now+1); }
 
@@ -95,10 +93,10 @@ static void pairing_and_switches(void) {
     bt_state_tick(&s,2999); assert(t.count==1);
     bt_state_slot(&s,2,false,2999);bt_state_tick(&s,3000);assert(t.count==1);
     bt_transport_cancel(&t);assert(bt_state_slot(&s,3,true,4000));
-    bt_state_tick(&s,6999);assert(t.count==1);bt_state_tick(&s,7000);assert(t.count==2 && s.retries==2);
-    bt_state_tick(&s,7299);assert(t.count==2);bt_state_tick(&s,7300);bt_state_tick(&s,7600);
-    bt_state_tick(&s,7900);assert(t.count==4 && s.retries==0);
-    for(unsigned i=1;i<4;++i)assert(t.queue[(t.head+i)%BT_QUEUE_CAPACITY].data[2]==0x89);
+    /* One pairing request per explicit 3 s hold; no automatic RF retry. */
+    bt_state_tick(&s,6999);assert(t.count==1);bt_state_tick(&s,7000);assert(t.count==2 && s.retries==0);
+    bt_state_tick(&s,7300);bt_state_tick(&s,7600);bt_state_tick(&s,9000);assert(t.count==2);
+    assert(t.queue[(t.head+1)%BT_QUEUE_CAPACITY].data[2]==0x89);
     bt_transport_cancel(&t);bt_state_slot(&s,1,true,8000);bt_state_tick(&s,11000);
     bt_event_t e={BT_EVENT_PAIRING,0x77};bt_state_event(&s,&e);bt_state_tick(&s,11300);assert(t.count==2);
     assert(s.radio==BT_RADIO_PAIRING);

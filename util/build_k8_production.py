@@ -20,10 +20,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'keychron_k8_rgb_ansi_custom'
-FLAGS = ['OPENRGB_ENABLE=yes', 'VIA_ENABLE=no', 'K8_BLUETOOTH_ENABLE=yes',
-         'K8_BLUETOOTH_STAGE=FUNCTIONAL_RGB_RAM', 'K8_BLUETOOTH_DEBUG=no',
-         'K8_BT_BOOT_RGB=static', 'K8_FACTORY_KEYS_ENABLE=yes',
-         'K8_STATUS_POWER_ENABLE=yes', 'K8_PROFILE_STORAGE_ENABLE=yes', 'OPT=s']
+# The custom keymap's rules.mk defines the whole production configuration;
+# only the diagnostic build adds K8_BLUETOOTH_DEBUG=yes.
+FLAGS = []
 DEPENDENCIES = ('lib/chibios', 'lib/chibios-contrib', 'lib/printf', 'lib/lufa')
 OVERRIDES = ('MAKEFLAGS', 'MAKEOVERRIDES', 'CFLAGS', 'CXXFLAGS', 'CPPFLAGS',
              'ASFLAGS', 'LDFLAGS', 'EXTRAFLAGS', 'OPT_DEFS', 'MCUFLAGS')
@@ -81,30 +80,38 @@ def preflight():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='Check prerequisites without building')
+    parser.add_argument('--diagnostic', action='store_true',
+                        help='Build the diagnostic variant (K8_BLUETOOTH_DEBUG=yes); never a release image')
     args = parser.parse_args()
+    flags = FLAGS + (['K8_BLUETOOTH_DEBUG=yes'] if args.diagnostic else [])
     revisions = preflight()
     if args.check:
         print('PASS: production prerequisites and pinned dependencies')
         return
-    parent = ROOT / '.build/k8-production'
+    kind = 'k8-diagnostic' if args.diagnostic else 'k8-production'
+    parent = ROOT / '.build' / kind
     parent.mkdir(parents=True, exist_ok=True)
     build = Path(tempfile.mkdtemp(prefix=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ-'), dir=parent))
-    destination = ROOT / 'dist/k8-production' / build.name
+    destination = ROOT / 'dist' / kind / build.name
     destination.mkdir(parents=True, exist_ok=False)
     relative_build = build.relative_to(ROOT).as_posix()
     # COPY=true suppresses QMK's two post-build copies into the repository root.
     # It changes no compiler option; accepted root-level images stay untouched.
-    command = ['make', 'keychron/k8/rgb/ansi:custom', *FLAGS, 'BUILD_DIR=' + relative_build, 'COPY=true', '-j4']
-    print('Building K8 production; log:', build.relative_to(ROOT) / 'build.log', flush=True)
+    command = ['make', 'keychron/k8/rgb/ansi:custom', *flags, 'BUILD_DIR=' + relative_build, 'COPY=true', '-j4']
+    print('Building', kind, '; log:', build.relative_to(ROOT) / 'build.log', flush=True)
     with (build / 'build.log').open('w') as log:
         result = subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
     if result.returncode:
         print('\n'.join((build / 'build.log').read_text().splitlines()[-35:]), file=sys.stderr)
         raise ValueError('Build failed; see ' + str(build.relative_to(ROOT) / 'build.log'))
     elf, binary = build / (TARGET + '.elf'), build / (TARGET + '.bin')
-    validation = json.loads(output(sys.executable, str(ROOT / 'util/check_k8_production.py'),
-                                   '--elf', str(elf), '--bin', str(binary)))
-    name = 'keychron-k8-production.bin'
+    warnings = sorted({line.strip() for line in (build / 'build.log').read_text(errors='replace').splitlines()
+                       if 'warning:' in line})
+    if warnings:
+        raise ValueError('Compiler warnings in build:\n' + '\n'.join(warnings))
+    check = [sys.executable, str(ROOT / 'util/check_k8_production.py'), '--elf', str(elf), '--bin', str(binary)]
+    validation = json.loads(output(*check, *(['--diagnostic'] if args.diagnostic else [])))
+    name = 'keychron-k8-diagnostic.bin' if args.diagnostic else 'keychron-k8-production.bin'
     shutil.copyfile(binary, destination / name)
     (destination / 'VALIDATION.json').write_text(json.dumps(validation, indent=2) + '\n')
     metadata = dict(commit=output('git', 'rev-parse', 'HEAD'),
@@ -112,8 +119,8 @@ def main():
                     command=command, python=sys.version.split()[0],
                     gcc=output('arm-none-eabi-gcc', '--version').splitlines()[0], dependencies=revisions,
                     generated_version_header=(ROOT / 'quantum/version.h').read_text(),
-                    elf=elf.relative_to(ROOT).as_posix(), hardware_accepted=False,
-                    note='A fresh build is not a replacement for the accepted Stage B release payload.')
+                    elf=elf.relative_to(ROOT).as_posix(), diagnostic=args.diagnostic, hardware_accepted=False,
+                    note='A local build; hardware acceptance is recorded per release in docs/PROJECT_STATUS.md.')
     (destination / 'BUILD_INFO.json').write_text(json.dumps(metadata, indent=2) + '\n')
     paths = sorted(p for p in destination.iterdir() if p.is_file())
     (destination / 'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + p.name + '\n' for p in paths))

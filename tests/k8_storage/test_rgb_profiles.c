@@ -51,6 +51,13 @@ static void expect(unsigned slot){
     assert(hue==slot*50 && sat==slot*30 && val==slot*70 && speed==slot*60 && mode==(slot==0?1:41));
     assert(enabled==(slot!=3) && locked==!!(slot&1) && sleep_disabled==!!(slot&2));
 }
+static void reset_chord(uint32_t hold_ms){
+    layer_state=2;mods=MOD_MASK_SHIFT;keyrecord_t record={.event={.pressed=true}};
+    assert(!k8_profiles_process(KC_ESC,&record));
+    now+=hold_ms;layer_state=0;mods=0;record.event.pressed=false;
+    assert(!k8_profiles_process(KC_ESC,&record));
+    k8_profiles_task();++now;
+}
 static void command(unsigned slot,bool save){
     layer_state=2;mods=save?MOD_MASK_SHIFT:0;keyrecord_t record={.event={.pressed=true}};
     assert(!k8_profiles_process(KC_4+slot,&record));
@@ -81,5 +88,15 @@ int main(void){
     unsigned failed_writes=writes;fail=-1;
     command(0,true);assert(writes==failed_writes);command(1,false);expect(1);assert(writes==failed_writes);
     k8_profiles_init();expect(1);assert(writes==failed_writes);
-    puts("Profiles UI PASS: actual codec/journal, 87 colours/settings, boot, BT read-only load, no-op saves, latched releases, no auto writes/retry, output overlay, failure cleanup");
+    /* Plain Esc and Fn+Esc pass through; a short hold or Bluetooth refuses the reset. */
+    keyrecord_t esc={.event={.pressed=true}};assert(k8_profiles_process(KC_ESC,&esc));
+    layer_state=2;assert(k8_profiles_process(KC_ESC,&esc));layer_state=0;
+    esc.event.pressed=false;assert(k8_profiles_process(KC_ESC,&esc));
+    reset_chord(2999);assert(last_event==2 && writes==failed_writes);
+    cable=false;reset_chord(3000);assert(last_event==2 && writes==failed_writes);cable=true;
+    /* Cable reset clears the area and the write fault; nothing loads on the next boot. */
+    unsigned before=begins;reset_chord(3000);assert(last_event==1 && writes>failed_writes && begins==before+1 && begins==ends);
+    k8_profiles_init();command(1,false);assert(last_event==2);
+    paint(2);command(2,true);assert(last_event==1);k8_profiles_init();expect(2);
+    puts("Profiles UI PASS: actual codec/journal, 87 colours/settings, boot, BT read-only load, no-op saves, latched releases, no auto writes/retry, output overlay, failure cleanup, Cable-only reset chord");
 }

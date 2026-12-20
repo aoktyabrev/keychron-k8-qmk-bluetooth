@@ -18,14 +18,17 @@
  */
 
 #include QMK_KEYBOARD_H
-#    include "rgb_profiles.h"
-#    include "runtime_feedback.h"
-#    include "bluetooth.h"
-#    include "factory_keys.h"
+#include "bluetooth.h"
+#include "factory_keys.h"
+#include "rgb_profiles.h"
+#include "runtime_feedback.h"
 
+/* Layer 0 is the ANSI TKL base layer; layer 1 (MO(1), the Fn key) is fully
+ * transparent here because every Fn combination is handled in code: factory
+ * F-row/RGB controls (factory_keys.c), Bluetooth slots and battery
+ * (bluetooth/bluetooth.c), profiles (rgb_profiles.c) and sleep (runtime_feedback.c).
+ * See docs/KEYMAP.md. */
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-
-
 /*				+--------------------------------------------------------------------------+----------------+
         | ESC |  | F1 | F2 | F3 | F4 | | F5 | F6 | F7 | F8 | | F9| F10| F11| F12|  | |PSCR|????|PAUS|
         +--------------------------------------------------------------------------+------|----|----|
@@ -55,55 +58,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,                       _______,
         _______, _______, _______,                   _______,                                     _______, _______, _______, _______,     _______,_______, _______
-    ),
-    [2] = LAYOUT_tkl_ansi(
-        _______,          _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,                       _______,
-        _______, _______, _______,                   _______,                                     _______, _______, _______, _______,     _______, _______, KC_TRNS
-    ),
-    [3] = LAYOUT_tkl_ansi(
-        _______,          _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,                       _______,
-        _______, _______, _______,                   _______,                                     _______, _______, _______, _______,     _______, _______, KC_TRNS
     )
 };
 
-bool dip_switch_update_user(uint8_t index, bool active){
-  switch(index){
-    case 0:
-      if(active){ // Win/Android mode
-        // do stuff
-      }
-      else{ // Mac/iOS mode
-        // do stuff
-      }
-      break;
-    case 1:
-      if(active){ //Cable mode
-        // do stuff
-      }
-      else{ //BT mode
-        // do stuff
-      }
-      break; 
-  }
-  return true;
-}
-
 void keyboard_post_init_user(void) {
-  k8_bt_init();
-  k8_profiles_init();
-  // Customise these values to desired behaviour
-  //debug_enable=true;
-  //debug_matrix=true;
-  //debug_keyboard=true;
-  //debug_mouse=true;
+    k8_bt_init();
+    k8_profiles_init();
 }
 
 void matrix_scan_user(void) {
@@ -111,12 +71,17 @@ void matrix_scan_user(void) {
     k8_factory_task();
     k8_profiles_task();
 }
+
+/* Order matters: feedback wakes the display and owns Fn+S+O/Fn+B state,
+ * profiles own Fn+4..7, factory keys own the F row and RGB controls, and the
+ * Bluetooth layer owns Fn+1..3/Fn+B commands before QMK sees the key. */
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (!k8_feedback_key(keycode, record)) return false;
     if (!k8_profiles_process(keycode, record)) return false;
     if (!k8_factory_process(keycode, record)) return false;
     return k8_bt_process_record(keycode, record);
 }
+
 void rgb_matrix_indicators_user(void) {
     k8_feedback_indicators();
     k8_profiles_indicators();

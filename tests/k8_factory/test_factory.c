@@ -63,12 +63,9 @@ int main(void){
  key(KC_PSCR,true);assert(mods==6 && last_press==KC_4);key(KC_PSCR,false);assert(!mods);
  key(KC_SLCK,true);assert(mods==4 && last_press==KC_C);key(KC_SLCK,false);assert(!mods);
  layer_state=2;tap(KC_PSCR);assert(last_press==KC_PSCR);tap(KC_SLCK);assert(last_press==KC_SLCK);
- /* Transport retains Fn+1/2/3/B; overlay accepts only known status codes,
-  * never writes Direct colours or pretends raw code is a percentage. */
- assert(key(KC_1,true));assert(key(KC_1,false));assert(key(KC_B,true));
- k8_factory_status(10);k8_factory_indicators();assert(!output[0]&&!output[1]&&!output[2]);
- k8_factory_status(4);k8_factory_indicators();assert(output[1]==64 && !output[0] && !output[2]);
- now+=1000;k8_factory_task();memset(output,0,sizeof output);k8_factory_indicators();assert(!output[1]);
+ /* Fn+1/2/3/B stay with the Bluetooth layer and the battery overlay. */
+ assert(key(KC_1,true));assert(key(KC_1,false));assert(key(KC_B,true));assert(key(KC_B,false));
+ assert(!output[0]&&!output[1]&&!output[2]);
  for(unsigned i=0;i<256;i++)assert(!pressed[i]);
- puts("Factory controls PASS: 12 Fn pairs, Mac defaults, USB/BT raw modifier contract, latched releases, overlapping chords, RAM toggles, timer wrap, RGB controls/lock, preserved pairing keys and battery overlay");
+ puts("Factory controls PASS: 12 Fn pairs, Mac defaults, USB/BT raw modifier contract, latched releases, overlapping chords, RAM toggles, timer wrap, RGB controls/lock, preserved pairing and battery keys");
 }

@@ -2,7 +2,7 @@
 #include "bt_protocol.h"
 #define BT_QUEUE_CAPACITY 6u /* four release frames plus slot and OS control */
 #define BT_TX_TIMEOUT_MS 100u /* stock 0x4884: 200 nominal 0.5 ms ticks */
-#define BT_RX_TIMEOUT_MS 100u /* experimental parser recovery policy, not a measured bus gap */
+#define BT_RX_TIMEOUT_MS 100u /* parser recovery policy, not a measured bus gap */
 typedef enum { BT_HW_BUSY, BT_HW_DONE, BT_HW_FAULT } bt_hw_result_t;
 typedef struct {
     bool (*start)(const bt_frame_t *);

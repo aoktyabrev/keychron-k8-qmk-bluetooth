@@ -6,8 +6,8 @@
 #include <stdint.h>
 #include "color.h"
 
-/* Format preparation only. No Flash addresses or device I/O are defined here.
- * Not linked into the firmware until a safe storage backend is available. */
+/* Shared colour/CRC helpers and the v1 profile layout used by the v2 codec.
+ * No Flash addresses or device I/O are defined here. */
 enum {
     PROFILE_COUNT = 4,
     PROFILE_LED_COUNT = 87,
@@ -37,6 +37,13 @@ _Static_assert(PROFILE_RECORD_BYTES % 64 == 0 && PROFILE_COMMIT_OFFSET % 4 == 0,
 _Static_assert(DRIVER_LED_TOTAL == PROFILE_LED_COUNT, "Profile format requires 87 LEDs");
 #endif
 
+/* Little-endian field access shared by the v1/v2 codecs, seal and journal. */
+static inline uint32_t profile_get32(const uint8_t *p) {
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+static inline void profile_put32(uint8_t *p, uint32_t value) {
+    for (unsigned i = 0; i < 4; ++i) p[i] = (uint8_t)(value >> (i * 8));
+}
 uint32_t profile_crc32(const uint8_t *data, size_t length);
 bool profile_record_encode(profile_record_t *record, const RGB colors[PROFILE_LED_COUNT], const profile_info_t *info);
 bool profile_record_validate(const profile_record_t *record);

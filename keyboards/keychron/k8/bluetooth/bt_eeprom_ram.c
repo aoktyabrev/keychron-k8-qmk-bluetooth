@@ -1,12 +1,12 @@
-/* B1_RAM diagnostics only: QMK settings in SRAM, never in physical Flash.
- * Fresh defaults on every MCU boot. No retention or RGB profile backend.
+/* QMK EEPROM settings in SRAM, never in physical Flash. Fresh defaults on
+ * every MCU boot; persistent RGB lives in the profile area instead.
  * Logical EEPROM addresses are offsets (including NULL == offset 0). */
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include "eeconfig.h"
 #if !defined(EEPROM_CUSTOM)
-#    error "RAM EEPROM is restricted to the explicit B1_RAM build"
+#    error "RAM EEPROM requires EEPROM_DRIVER=custom"
 #endif
 #define K8_RAM_EEPROM_SIZE 64u
 _Static_assert(EECONFIG_SIZE <= K8_RAM_EEPROM_SIZE, "QMK settings exceed RAM EEPROM budget");

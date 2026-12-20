@@ -1,6 +1,8 @@
 #include "bt_debug.h"
 #include "runtime_feedback.h"
-#ifdef K8_BLUETOOTH_DEBUG
+#ifndef K8_BLUETOOTH_DEBUG
+#    error "bt_debug.c is built only with K8_BLUETOOTH_DEBUG=yes"
+#endif
 #include "bt_state.h"
 #include "bt_spi_sn32.h"
 #include "timer.h"
@@ -146,11 +148,3 @@ void k8_bt_debug_task(uint32_t now) {
     published ^= 1u;
 }
 void k8_bt_debug_get_report(uint8_t data[32]) { memcpy(data, snapshots[published], 32); }
-#else
-void bt_debug_event(uint8_t code, uint8_t value) { (void)code; (void)value; }
-void bt_debug_frame(bool tx, const bt_frame_t *f) { (void)tx; (void)f; }
-void bt_debug_clear_stats(void) {}
-void bt_debug_rx_capture(const uint8_t *data, uint8_t length, uint8_t result, uint32_t now) {
-    (void)data; (void)length; (void)result; (void)now;
-}
-#endif

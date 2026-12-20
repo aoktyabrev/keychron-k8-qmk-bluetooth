@@ -1,6 +1,6 @@
 #include "rgb_matrix.h"
 #include "sn32f24xb.h"
-#ifdef K8_BLUETOOTH_ENABLE
+#ifdef K8_BLUETOOTH_DEBUG
 #include "bt_metrics.h"
 #endif
 
@@ -332,7 +332,7 @@ void update_pwm_channels(PWMDriver *pwmp) {
     }
 }
 void rgb_callback(PWMDriver *pwmp) {
-#ifdef K8_BLUETOOTH_ENABLE
+#ifdef K8_BLUETOOTH_DEBUG
     uint16_t callback_start = bt_metrics_rgb_stamp();
 #endif
     // Disable the interrupt
@@ -353,9 +353,8 @@ void rgb_callback(PWMDriver *pwmp) {
     // Disable LED output before scanning the key matrix
     shared_matrix_rgb_disable_leds();
     shared_matrix_rgb_disable_pwm();
-#ifdef K8_BLUETOOTH_ENABLE
-    /* Existing non-I pwmDisableChannel has already called osalSysUnlock.
-     * Observe, do not change the legacy nesting behavior in diagnostics. */
+#ifdef K8_BLUETOOTH_DEBUG
+    /* The K8 path uses only I-class PWM calls here; count any unmasked entry. */
     bt_metrics_rgb_mask_observed(__get_PRIMASK() == 0);
 #endif
     #if(DIODE_DIRECTION == COL2ROW)
@@ -377,7 +376,7 @@ void rgb_callback(PWMDriver *pwmp) {
 #else
     pwmEnablePeriodicNotification(pwmp);
 #endif
-#ifdef K8_BLUETOOTH_ENABLE
+#ifdef K8_BLUETOOTH_DEBUG
     bt_metrics_rgb_record(callback_start, bt_metrics_rgb_stamp());
 #endif
 }

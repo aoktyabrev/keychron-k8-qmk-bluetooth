@@ -38,6 +38,7 @@ bool bt_spi_storage_idle(void) {
     return phase==HW_READY && wr==rd && !functional_recover &&
            !(SPI_READ(STAT)&SPI_BUSY) && (SPI_READ(STAT)&RX_EMPTY);
 }
+/* Caller holds the critical section (profile_session.c). */
 void bt_spi_storage_defer_recovery(void) {
     phase=HW_FAULT; functional_recover=true;
 }
@@ -78,14 +79,14 @@ void bt_spi_reinit(uint32_t now) {
     nvicDisableVector(SPI0_IRQn);
     SN_SYS1->AHBCLKEN |= (1u << 12);
     SPI_WRITE(IE, 0); SPI_WRITE(CTRL0, 0);
-    /* Stage B+: known A0 inactive low, A1 pull-up. Keep A2..5 GPIO inputs
+    /* A0 inactive low, A1 pull-up. Keep A2..5 GPIO inputs
      * until SPIEN takes ownership: never drive master SCK/MOSI/SEL as GPIO.
      * Stock pre-SPI MODE low6=0x39; automatic peripheral override is documented. */
     SN_GPIO0->BCLR = 1; SN_GPIO0->BSET = 0x3E;
     SN_GPIO0->CFG &= ~0xFFFu;
     SN_GPIO0->MODE = (SN_GPIO0->MODE & ~0x3Fu) | 1u;
     uint32_t control = 0x708u; /* DL=7, MS=1, FORMAT=0, thresholds=0, AutoSEL=0 */
-    control |= 4u; /* documented SDODIS: receive-only stage, no meaningful MISO data */
+    control |= 4u; /* documented SDODIS: MISO disabled until a frame is preloaded */
     SPI_WRITE(CTRL1, 0); SPI_WRITE(CLKDIV, 2);
     /* DFDLY is not changed by stock; leave silicon reset/previous setting visible. */
     SPI_WRITE(CTRL0, control | FIFO_RESET); SPI_WRITE(IC, 0xF);
@@ -110,12 +111,18 @@ void bt_spi_task(uint32_t now) {
               !(SPI_READ(STAT)&SPI_BUSY) && (SPI_READ(STAT)&RX_EMPTY) && wr==rd;
     if (!idle) functional_idle=false;
     else if (!functional_idle) {functional_idle=true;functional_idle_at=now;}
-    if ((phase==HW_TX || phase==HW_TX_RESET) && !(bt_spi_pins()&0x80)) fault();
+    /* fault() read-modify-writes CTRL0/IE that the priority-0 ISR also
+     * writes, so foreground callers must hold the PRIMASK critical section. */
+    if ((phase==HW_TX || phase==HW_TX_RESET) && !(bt_spi_pins()&0x80)) {
+        chSysLock(); fault(); chSysUnlock();
+    }
     if (phase != HW_RESET && phase != HW_TX_RESET) return;
     if ((SPI_READ(CTRL0) & FIFO_RESET) || (SPI_READ(STAT) & SPI_BUSY)) {
         if ((uint32_t)(now - reset_at) >= 5) {
+            chSysLock();
             ++counters.reset_timeouts;
-            fault(); /* 5ms alpha reset deadline, not measured */
+            fault(); /* 5 ms reset deadline (design limit, not a measured value) */
+            chSysUnlock();
         }
         return;
     }
@@ -125,7 +132,7 @@ void bt_spi_task(uint32_t now) {
         SPI_WRITE(IE, RX_IRQS); NVIC_ClearPendingIRQ(SPI0_IRQn);
         nvicEnableVector(SPI0_IRQn, 0); phase = HW_READY;
     } else if (!(SN_GPIO0->DATA & 2) && (SN_GPIO0->DATA & 0x20)) {
-        /* Same preload -> MISO enable -> A0 request order as verified C1.
+        /* Preload -> MISO enable -> A0 request order, as verified on hardware.
          * Fill at most the documented FIFO depth; IRQ refills with lookahead. */
         next_tx=0;functional_clocked=0;
         while (next_tx<tx_length && next_tx<8) {

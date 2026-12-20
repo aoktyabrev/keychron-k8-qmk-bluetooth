@@ -42,22 +42,24 @@ jobs:
             binutils-arm-none-eabi=2.42-1ubuntu1+23 \
             libnewlib-arm-none-eabi=4.4.0.20231231-2 \
             libnewlib-dev=4.4.0.20231231-2 \
-            gcc make libhidapi-hidraw0
+            gcc make
           python -m pip install -r requirements-sonix.lock
 
-      - name: Run existing host regressions
-        run: |
-          python tests/k8_bluetooth/run_reliability.py
-          python tests/k8_bluetooth/run_production_security.py
-          python tests/public/run_tests.py
+      - name: Run host regressions (ASan/UBSan)
+        run: python tests/k8/run_tests.py
 
       - name: Build and validate production
         run: python util/build_k8_production.py
 
-      - name: Retain unqualified CI artifacts
+      - name: Build and validate the diagnostic variant
+        run: python util/build_k8_production.py --diagnostic
+
+      - name: Retain CI build artifacts (not hardware-tested)
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: k8-production-ci
-          path: dist/k8-production/*/*
+          path: |
+            dist/k8-production/*/*
+            dist/k8-diagnostic/*/*
           if-no-files-found: error
           retention-days: 14

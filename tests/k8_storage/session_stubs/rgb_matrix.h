@@ -1,6 +1,8 @@
 #pragma once
 #include "color.h"
 #define DRIVER_LED_TOTAL 87
+/* K8 effect list: OpenRGB Direct is the last of 41 effects. */
+enum { RGB_MATRIX_OPENRGB_DIRECT = 41, RGB_MATRIX_EFFECT_MAX };
 void rgb_matrix_sethsv_noeeprom(uint16_t h,uint8_t s,uint8_t v);
 void rgb_matrix_set_speed_noeeprom(uint8_t speed);
 void rgb_matrix_mode_noeeprom(uint8_t mode);

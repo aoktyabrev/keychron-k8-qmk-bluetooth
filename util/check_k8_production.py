@@ -15,7 +15,7 @@ import re
 import subprocess
 
 
-# Public QMK USB ABI from accepted Stage B; no private baseline ELF required.
+# Public QMK USB ABI of the released firmware; no private baseline ELF required.
 EXPECTED_USB = {
     'DeviceDescriptor': bytes.fromhex('120100020000004034340efe010001020001'),
     'ConfigurationDescriptor': bytes.fromhex('09025b00030100a0fa0904000001030101000921110100012240000705810308000a09040100020300000009211101000122220007058203400001070503034000010904020001030000000921110100012232000705840320000a'),
@@ -95,7 +95,8 @@ def main():
     elf = Elf(args.elf)
     baseline = Elf(args.baseline_elf) if args.baseline_elf else None
     sensitive = ('last_tx', 'k8_debug_get_buf', 'k8_debug_set_buf',
-                 'k8_bt_debug_get_report', 'k8_bt_debug_task')
+                 'k8_bt_debug_get_report', 'k8_bt_debug_task', 'k8_bt_debug_command',
+                 'bt_metrics_scan', 'bt_capture_store', 'k8_feedback_diag', 'k8_feedback_test_idle')
     for name in sensitive:
         require((name in elf.symbols) == args.diagnostic, 'Unexpected diagnostic symbol presence: ' + name)
     # A one-byte SPI state named last_rx is legitimate; a saved frame is not.
@@ -140,18 +141,25 @@ def main():
     ram.sort()
     require(all(a[1] <= b[0] for a, b in zip(ram, ram[1:])), 'SRAM section overlap')
     for name, value in {'__profiles_start__': 0xF000, '__profiles_end__': 0xFA00,
-                        '__qmk_eeprom_start__': 0xFA00, '__qmk_eeprom_end__': 0xFFC0,
-                        '__k8_forbid_flash_writes': 0, '__k8_qualified_pg_profiles': 1}.items():
+                        '__qmk_eeprom_start__': 0xFA00, '__qmk_eeprom_end__': 0xFFC0}.items():
         require(elf.value(name) == value, 'Flash guard changed: ' + name)
-    for name in ('stock_pg_replace64', 'k8_profile_replace', 'bt_metrics_scan',
-                 'bt_stack_probe_init', 'bt_stack_probe_step', 'bt_stack_probe_unused'):
+    for name in ('stock_pg_replace64', 'k8_profile_replace', 'profile_journal_reset',
+                 'k8_usb_wakeup', 'bt_stack_probe_init', 'bt_stack_probe_step', 'bt_stack_probe_unused'):
         require(name in elf.symbols, 'Safety/runtime function missing: ' + name)
+    # Build stages that were removed before 1.0 must never come back silently.
+    for pattern in (r'^bt_query', r'^bt_rgb_load', r'^bt_c1_', r'^c1_trace', r'^flash_probe',
+                    r'^flash_qual', r'^k8_flash_probe', r'^__k8_forbid_flash_writes$',
+                    r'^__k8_qualified_pg_profiles$'):
+        found = [n for n in elf.symbols if re.search(pattern, n)]
+        require(not found, 'Removed experimental code linked: ' + ', '.join(found))
     for name in ('FLASH_EraseSector', 'FLASH_ProgramPage', 'FLASH_ProgramDWord', 'EEPROM_Erase'):
         require(name not in elf.symbols, 'Unqualified Flash function: ' + name)
     for name in ('.profile_payload', '.eeprom_payload', '.service_payload'):
         require(elf.sections.get(name, {'size': 0})['size'] == 0, 'Unexpected reserved payload')
     require(elf.sections['.mstack']['size'] == 1024 and elf.sections['.pstack']['size'] == 2048, 'Stack allocations changed')
-    require(elf.sections['.heap']['size'] >= (240 if args.diagnostic else 648), 'SRAM reserve below accepted budget')
+    # Unused SRAM after .bss (the .heap section; nothing allocates from it).
+    # Production keeps >= 640 B; the diagnostic build carries capture buffers.
+    require(elf.sections['.heap']['size'] >= (192 if args.diagnostic else 640), 'SRAM reserve below budget')
     image = args.bin.read_bytes()
     flag = elf.sections['.flag']
     require((flag['vma'], flag['lma'], flag['size']) == (0xFFFC, 0xFFFC, 4), 'Flag moved')

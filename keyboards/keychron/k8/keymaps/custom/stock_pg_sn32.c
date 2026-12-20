@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Hardware adapter, absent from the accepted v0.6 default build.
- * Qualified R2 PG64 is also used by opt-in Cable-only profile sessions.
- * Defining this macro is NOT evidence of hardware qualification. */
+/* SN32F248BF Flash controller adapter for stock_pg.c (PG only, no erase).
+ * Called only from a Cable-only profile session; see profile_session.c. */
 #include "stock_pg.h"
 
 static uint32_t mmio_read(uint32_t address) {

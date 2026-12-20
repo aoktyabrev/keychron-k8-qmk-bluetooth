@@ -7,6 +7,7 @@
 #include "bt_stack_probe.h"
 #include "bt_debug.h"
 #include "bt_hal.h"
+#ifdef FUNCTIONAL_INTEGRATION
 #include "runtime_feedback.h"
 #include "rgb_matrix.h"
 led_config_t g_led_config;
@@ -14,6 +15,7 @@ uint8_t rgb_matrix_is_enabled(void){return 1;}
 uint8_t rgb_matrix_get_val(void){return 64;}
 void rgb_matrix_set_color_all(uint8_t r,uint8_t g,uint8_t b){(void)r;(void)g;(void)b;}
 void rgb_matrix_set_color(int i,uint8_t r,uint8_t g,uint8_t b){assert(i>=0&&i<87);(void)r;(void)g;(void)b;}
+#endif
 #ifdef FUNCTIONAL_RGB_COEXIST
 #include "rgb_matrix.h"
 #endif
@@ -55,9 +57,6 @@ uint32_t bt_stack_probe_sweeps(void){return sweeps;}
 uint16_t bt_stack_probe_unused(uint8_t bank){return margins[bank];}
 void bt_stack_probe_init(void){}
 void bt_stack_probe_step(void){}
-void bt_debug_event(uint8_t c,uint8_t v){(void)c;(void)v;}
-void bt_debug_frame(bool t,const bt_frame_t *f){(void)t;(void)f;}
-void bt_debug_rx_capture(const uint8_t *d,uint8_t n,uint8_t r,uint32_t t){(void)d;(void)n;(void)r;(void)t;}
 void Vector58(void);
 static void clock_words_impl(unsigned count){
  assert(!(regs[R_CTRL0]&4));
@@ -77,7 +76,7 @@ static void incoming(uint8_t a,uint8_t b,uint8_t c){
  mock_gpio0.DATA=0x22;
  const uint8_t v[]={a,b,c};for(unsigned i=0;i<3;i++){rx[nr++]=v[i];Vector58();}
 }
-static void ready(void){
+__attribute__((unused)) static void ready(void){
  now+=300;mock_gpio0.DATA=0x20;mock_gpio3.DATA=0x30;mock_gpio0.BSET=0;
  regs[R_STAT]=0;sweeps=1;margins[0]=512;margins[1]=1024;
  bt_spi_reinit(now);bt_spi_task(now);bt_spi_task(now+1);now+=6;bt_spi_task(now);
@@ -139,7 +138,6 @@ static uint8_t real_mods, weak_mods;
 uint8_t get_mods(void){return real_mods;}
 uint8_t get_weak_mods(void){return weak_mods;}
 uint8_t has_anykey(report_keyboard_t *p){for(unsigned i=0;i<6;i++)if(p->keys[i])return 1;return 0;}
-void k8_factory_status(uint8_t code){(void)code;}
 bool k8_factory_idle(void){return true;}
 static uint32_t matrix[6];
 uint32_t layer_state;
@@ -203,8 +201,10 @@ int main(void){
   first=nwire;host->send_consumer(0);pump(60);
   assert(nwire-first==3 && wire[first]==0xA3 && !wire[first+1] && !wire[first+2]);
  }
+ pump(3100);
+#ifdef K8_BLUETOOTH_DEBUG
  /* Fixed Feature command arms only local RGB idle; it emits no SPI command. */
- pump(3100);unsigned idle_wire=nwire;
+ unsigned idle_wire=nwire;
  k8_bt_debug_command((const uint8_t *)"K8DI",4);task();
  uint8_t diagnostic[24];k8_feedback_diag(diagnostic);assert(diagnostic[16]&128);
  now+=10000;task();k8_feedback_diag(diagnostic);assert(diagnostic[16]&4 && nwire==idle_wire);
@@ -214,6 +214,7 @@ int main(void){
  k8_feedback_diag(diagnostic);assert(!(diagnostic[16]&(4|128)));
  wake_record.event.pressed=false;assert(k8_feedback_key(KC_A,&wake_record));
  memset(&key,0,sizeof key);host->send_keyboard(&key);pump(60);
+#endif
  assert(!occurrences(0x65) && !occurrences(0x68) && !occurrences(0x70));
  mock_gpio3.DATA=0x10;task();now+=20;task();pump(600);
  assert(k8_bt_state.route==BT_ROUTE_USB && !k8_bt_state.switching);
@@ -237,10 +238,13 @@ int main(void){
  mock_gpio3.DATA=0x10;task();now+=25;task();pump(600);
  assert(k8_bt_state.route==BT_ROUTE_USB && !k8_bt_is_mac());
  /* No raw reinit/off/on commands may bypass the functional state machine. */
+#ifdef K8_BLUETOOTH_DEBUG
  k8_bt_debug_command((const uint8_t *)"K8D0",4);task();assert(k8_bt_state.route==BT_ROUTE_USB);
+#endif
  /* No Cypress clocks: bounded foreground work, no retries, USB remains recoverable. */
  mock_gpio3.DATA=0x30;task();now+=20;task();
- for(unsigned i=0;i<2500;i++)task();
+ /* Startup slot/OS commands are re-sent at most three times, then the queue stays empty. */
+ for(unsigned i=0;i<6000;i++)task();
  assert(k8_bt_link.stats.timeouts && !k8_bt_link.count);
  mock_gpio3.DATA=0x10;task();now+=20;task();pump(600);assert(k8_bt_state.route==BT_ROUTE_USB);
  bt_transport_t bounded;bt_transport_init(&bounded,&bt_spi_ops,NULL);bt_frame_t frame;
@@ -255,6 +259,6 @@ int main(void){
  }
  bt_transport_receive(&bounded,0xB6,now);bt_transport_task(&bounded,now+1);
  assert(!bounded.active && bounded.rx_length==1);
- puts("Functional QMK PASS: Cable USB, startup slot/OS, one explicit pairing hold, event mapping, keyboard down/up bytes, release barrier, no raw reinit and absent Cypress");
+ puts("Functional QMK PASS: Cable USB, startup slot/OS, one explicit pairing hold, bounded control re-send, event mapping, keyboard down/up bytes, release barrier, no raw reinit and absent Cypress");
 }
 #endif

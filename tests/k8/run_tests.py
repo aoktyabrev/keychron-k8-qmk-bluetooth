@@ -25,8 +25,12 @@ FLAGS = ['-std=c11', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
          '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
          '-fno-omit-frame-pointer', '-fno-pie', '-no-pie']
 RELIABILITY_CASES = ('startup', 'normal', 'fault', 'timeout', 'persistent', 'unavailable',
-                     'disconnected', 'reset', 'wrap', 'slot', 'slot_fault', 'os_fault',
-                     'cable', 'radio_barriers')
+                     'disconnected', 'wrap', 'slot', 'slot_fault', 'os_fault',
+                     'cable', 'radio_barriers', 'control_retry', 'control_limit',
+                     'control_dropped', 'usb_suspend')
+
+
+NEIGHBOURS = TB / 'stubs/k8_neighbours.c'
 
 
 def bt(*names):
@@ -44,32 +48,45 @@ SESSION_INCLUDES = [TS / 'session_stubs', KEY, BT, ROOT / 'quantum']
 C_TESTS = {
     'bt-core': (TB / 'test_core.c', bt('bt_protocol', 'bt_transport', 'bt_state'), [BT], [], [()]),
     'bt-reliability': (TB / 'test_reliability.c',
-                       bt('bluetooth', 'bt_transport', 'bt_protocol', 'bt_state', 'bt_metrics', 'bt_debug'),
-                       [TB / 'stubs', BT], ['K8_BT_HOST_TEST'], [(c,) for c in RELIABILITY_CASES]),
+                       [*bt('bluetooth', 'bt_transport', 'bt_protocol', 'bt_state'), NEIGHBOURS],
+                       [TB / 'stubs', BT, KEY], ['K8_BT_HOST_TEST'], [(c,) for c in RELIABILITY_CASES]),
+    'bt-reliability-debug': (TB / 'test_reliability.c',
+                             [*bt('bluetooth', 'bt_transport', 'bt_protocol', 'bt_state', 'bt_debug',
+                                  'bt_metrics', 'bt_rx_capture'), NEIGHBOURS],
+                             [TB / 'stubs', BT, KEY], ['K8_BT_HOST_TEST', 'K8_BLUETOOTH_DEBUG',
+                                                       'OSAL_ST_FREQUENCY=187500'],
+                             [(c,) for c in (*RELIABILITY_CASES, 'reset')]),
+    'bt-functional-spi': (TB / 'test_functional.c', [*bt('bt_spi_sn32', 'bt_protocol'), NEIGHBOURS],
+                          [ROOT / 'tests/k8_factory/stubs', TB / 'stubs', KEY, BT, ROOT / 'quantum'],
+                          ['K8_BT_HOST_TEST'], [()]),
     'bt-functional': (TB / 'test_functional.c',
-                      bt('bluetooth', 'bt_spi_sn32', 'bt_protocol', 'bt_transport', 'bt_state'),
-                      [TB / 'stubs', ROOT / 'quantum', KEY, BT],
+                      [*bt('bluetooth', 'bt_spi_sn32', 'bt_protocol', 'bt_transport', 'bt_state'), NEIGHBOURS],
+                      [ROOT / 'tests/k8_factory/stubs', TB / 'stubs', KEY, BT, ROOT / 'quantum'],
                       ['K8_BT_HOST_TEST', 'FUNCTIONAL_INTEGRATION'], [()]),
-    'bt-spi': (TB / 'test_spi.c', bt('bt_spi_sn32', 'bt_protocol'), [TB / 'stubs', BT],
-               ['K8_BT_HOST_TEST'], [()]),
-    'bt-integration': (TB / 'test_integration.c',
-                       bt('bluetooth', 'bt_spi_sn32', 'bt_protocol', 'bt_transport', 'bt_state', 'bt_metrics'),
-                       [TB / 'stubs', ROOT / 'quantum', KEY, BT], ['K8_BT_HOST_TEST'], [()]),
-    'bt-rgb-coexist': (TB / 'test_rgb_coexist.c', bt('bt_spi_sn32', 'bt_protocol', 'bt_metrics'),
-                       [TB / 'rgb_stubs', TB / 'stubs', BT], ['K8_BT_HOST_TEST'], [()]),
-    'bt-metrics': (TB / 'test_metrics.c', bt('bt_metrics'), [TB / 'stubs', BT], ['K8_BT_HOST_TEST'], [()]),
+    'bt-functional-debug': (TB / 'test_functional.c',
+                            [*bt('bluetooth', 'bt_spi_sn32', 'bt_protocol', 'bt_transport', 'bt_state',
+                                 'bt_debug', 'bt_metrics', 'bt_rx_capture'),
+                             KEY / 'runtime_feedback.c', NEIGHBOURS],
+                            [ROOT / 'tests/k8_factory/stubs', TB / 'stubs', KEY, BT, ROOT / 'quantum'],
+                            ['K8_BT_HOST_TEST', 'FUNCTIONAL_INTEGRATION', 'K8_BLUETOOTH_DEBUG',
+                             'OSAL_ST_FREQUENCY=187500'], [()]),
+    # Diagnostics expose the overlay state the assertions read back.
+    'runtime-feedback': (ROOT / 'tests/k8_feedback/test_feedback.c', key('runtime_feedback'),
+                         [ROOT / 'tests/k8_factory/stubs', TB / 'stubs', KEY, BT, ROOT / 'quantum'],
+                         ['K8_BLUETOOTH_DEBUG'], [()]),
+    'factory-keys': (ROOT / 'tests/k8_factory/test_factory.c', key('factory_keys'),
+                     [ROOT / 'tests/k8_factory/stubs', TB / 'stubs', KEY, BT, ROOT / 'quantum'], [], [()]),
+    'bt-metrics': (TB / 'test_metrics.c', bt('bt_metrics'), [TB / 'stubs', BT],
+                   ['K8_BT_HOST_TEST', 'K8_BLUETOOTH_DEBUG'], [()]),
     'bt-stack-probe': (TB / 'test_stack_probe.c', bt('bt_stack_probe'), [TB / 'stubs', BT],
                        ['K8_BT_HOST_TEST'], [()]),
     'bt-ram-eeprom': (TB / 'test_ram_eeprom.c', bt('bt_eeprom_ram'), [TB / 'stubs', BT, ROOT / 'quantum'],
                       ['EEPROM_CUSTOM'], [()]),
     'bt-boot-rgb': (TB / 'test_boot_rgb.c', bt('bt_rgb_boot'), [TB / 'rgb_stubs', BT], [], [()]),
-    'bt-capture': (TB / 'test_capture.c', bt('bt_rx_capture', 'bt_transport', 'bt_protocol', 'bt_debug'),
-                   [TB / 'stubs', BT], ['K8_BT_HOST_TEST'], [()]),
-    'bt-debug-disabled': (TB / 'test_debug_disabled.c', bt('bt_debug'), [TB / 'stubs', BT, KEY], [], [()]),
+    'bt-capture': (TB / 'test_capture.c', bt('bt_rx_capture', 'bt_transport', 'bt_protocol'),
+                   [TB / 'stubs', BT], ['K8_BT_HOST_TEST', 'K8_BLUETOOTH_DEBUG'], [()]),
     'bt-debug-wire': (TB / 'test_capture_wire.c', bt('bt_debug', 'bt_rx_capture'), [TB / 'stubs', BT, KEY],
                       ['K8_BLUETOOTH_DEBUG', 'K8_BT_HOST_TEST', 'OSAL_ST_FREQUENCY=187500'], [()]),
-    'openrgb': (TC / 'test_openrgb.c', [ROOT / 'quantum/openrgb.c'],
-                [TC / 'stubs', ROOT / 'quantum'], [], [()]),
     'profile-codec-v1': (TC / 'test_profile_storage.c', key('profile_storage'), [KEY, ROOT / 'quantum'], [], [()]),
     'profile-codec-v2': (TS / 'test_codec_v2.c', key('profile_v2', 'profile_storage'), [KEY, ROOT / 'quantum'],
                          [], [()]),
@@ -77,13 +94,15 @@ C_TESTS = {
                  [KEY, ROOT / 'quantum'], [], [()]),
     'profile-journal': (TS / 'test_profile_journal.c', key(*STORAGE), [KEY, ROOT / 'quantum'], [], [()]),
     'profile-session': (TS / 'test_profile_session.c', key('profile_session'), SESSION_INCLUDES, [], [()]),
-    'profile-ui': (TS / 'test_rgb_profiles.c', key('rgb_profiles', *STORAGE), SESSION_INCLUDES, [], [()]),
+    # The diagnostic event hook is how these tests observe green/red/blue results.
+    'profile-ui': (TS / 'test_rgb_profiles.c', key('rgb_profiles', *STORAGE), SESSION_INCLUDES,
+                   ['K8_BLUETOOTH_DEBUG'], [()]),
 }
 
 
-def compile_c(name, source, modules, includes, defines, directory):
+def compile_c(name, source, modules, includes, defines, directory, extra=()):
     target = directory / name
-    command = [CC, *FLAGS, *['-I' + str(i) for i in includes], *['-D' + d for d in defines],
+    command = [CC, *FLAGS, *extra, *['-I' + str(i) for i in includes], *['-D' + d for d in defines],
                str(source), *[str(m) for m in modules], '-o', str(target)]
     subprocess.run(command, check=True)
     return target
@@ -101,8 +120,46 @@ def office_save(directory):
     assert source.count('int main(void){') == 1
     path = directory / 'office_save.c'
     path.write_text(source.replace('int main(void){', injected))
-    binary = compile_c('office-save', path, key('rgb_profiles', *STORAGE), SESSION_INCLUDES, [], directory)
+    binary = compile_c('office-save', path, key('rgb_profiles', *STORAGE), SESSION_INCLUDES,
+                       ['K8_BLUETOOTH_DEBUG'], directory)
     subprocess.run([str(binary)], check=True)
+
+
+def rgb_coexist(directory):
+    """Functional SPI plus the real SN32 RGB/matrix PWM driver over the real ANSI LED map."""
+    import re
+    source = (ROOT / 'keyboards/keychron/k8/rgb/ansi/ansi.c').read_text()
+    body = source.split('led_config_t g_led_config = { {', 1)[1].split('}, {', 1)[0]
+    fixture = (TB / 'functional_rgb_fixture.h').read_text().replace('/* ANSI_MATRIX */',
+                                                                     re.sub(r'\bXX\b', '255', body))
+    (directory / 'functional_rgb_fixture.h').write_text(fixture)
+    test = directory / 'test_functional.c'
+    test.write_bytes((TB / 'test_functional.c').read_bytes())
+    binary = compile_c('rgb-coexist', test,
+                       [*bt('bt_spi_sn32', 'bt_protocol'), NEIGHBOURS,
+                        ROOT / 'drivers/led/sn32/rgb_matrix_sn32f24xb.c'],
+                       [TB / 'rgb_stubs', TB / 'stubs', BT, ROOT / 'quantum'],
+                       ['K8_BT_HOST_TEST', 'K8_BLUETOOTH_ENABLE', 'FUNCTIONAL_RGB_COEXIST'], directory,
+                       ['-Wno-implicit-fallthrough'])
+    subprocess.run([str(binary)], check=True, stdout=subprocess.DEVNULL)
+
+
+def openrgb(directory):
+    """OpenRGB 0x0D packet validation in the real quantum/openrgb.c.
+
+    The module is compiled from a copy so that its quoted "quantum.h" resolves
+    to the host stub instead of the firmware header next to it."""
+    import re
+    text = (ROOT / 'quantum/openrgb.c').read_text()
+    copy = directory / 'openrgb.c'
+    copy.write_text(text)
+    # Every optional effect the protocol can report, as the golden reply expects.
+    effects = sorted(set(re.findall(r'defined\((ENABLE_RGB_MATRIX_\w+)\)|ifdef (ENABLE_RGB_MATRIX_\w+)', text)))
+    effects = sorted({a or b for a, b in effects})
+    binary = compile_c('openrgb', TC / 'test_openrgb.c', [copy], [TC / 'stubs', ROOT / 'quantum'],
+                       ['RAW_ENABLE', 'OPENRGB_ENABLE', 'RGB_MATRIX_FRAMEBUFFER_EFFECTS',
+                        'RGB_MATRIX_KEYREACTIVE_ENABLED', *effects], directory)
+    subprocess.run([str(binary)], check=True, stdout=subprocess.DEVNULL)
 
 
 def schemes():
@@ -123,7 +180,7 @@ def schemes():
     print('PASS schemes: JSON, plans, report framing and Direct mode index')
 
 
-PY_TESTS = {'schemes': schemes, 'office-save': None}
+PY_TESTS = {'openrgb': None, 'rgb-coexist': None, 'schemes': schemes, 'office-save': None}
 
 
 def main():
@@ -147,6 +204,9 @@ def main():
                 for run in runs:
                     subprocess.run([str(binary), *run], check=True, stdout=subprocess.DEVNULL)
                 print(f'PASS {name} ({len(runs)} run{"s" if len(runs) > 1 else ""})')
+            elif name in ('rgb-coexist', 'openrgb'):
+                globals()[name.replace('-', '_')](directory)
+                print(f'PASS {name}')
             elif name == 'office-save':
                 office_save(directory)
                 print('PASS office-save')

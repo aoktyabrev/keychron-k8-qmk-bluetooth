@@ -77,11 +77,46 @@ int main(void) {
     memset(flash+0xF000,0,2560);
     encode(0,0,1);assert(profile_sealed_write_io(replace,0,0,0,&scratch)==STOCK_PG_OK);
     encode(1,0,2);assert(profile_sealed_write_io(replace,0,1,0,&scratch)==STOCK_PG_OK);
-    assert(!profile_journal_mount(&j,&io,&scratch));
+    /* Equal generations are ordered by position; the next save is newer than both. */
+    assert(profile_journal_mount(&j,&io,&scratch) && j.newest==0 && j.active==0 && j.mask==3);
+    assert(value(&j,0)==1 && value(&j,1)==2);save(&j,1,9);
+    assert(profile_journal_mount(&j,&io,&scratch) && j.newest==1 && value(&j,1)==9 && j.active==1);
+    memset(flash+0xF000,0,2560);
+    encode(0,0,1);assert(profile_sealed_write_io(replace,0,0,0,&scratch)==STOCK_PG_OK);
     encode(1,0x80000000u,2);assert(profile_sealed_write_io(replace,0,1,0,&scratch)==STOCK_PG_OK);
     assert(!profile_journal_mount(&j,&io,&scratch));
     encode(1,0x60000000u,2);assert(profile_sealed_write_io(replace,0,1,0,&scratch)==STOCK_PG_OK);
     encode(2,0xC0000000u,3);assert(profile_sealed_write_io(replace,0,2,0,&scratch)==STOCK_PG_OK);
     assert(!profile_journal_mount(&j,&io,&scratch));
-    printf("Journal PASS: four protected profiles, settings/CRC/seal, %u modeled prefix cuts, metadata old/new, no-op suppression, wear rotation, wrap/ambiguous refusal; no hardware claim\n",cuts);
+    /* Metadata naming a slot without a record: ignored for the boot choice,
+     * but still counted so the next select is strictly newer. */
+    memset(flash+0xF000,0,2560);
+    encode(0,0,1);assert(profile_sealed_write_io(replace,0,0,0,&scratch)==STOCK_PG_OK);
+    encode(1,1,2);assert(profile_sealed_write_io(replace,0,1,0,&scratch)==STOCK_PG_OK);
+    assert(profile_journal_mount(&j,&io,&scratch) && profile_journal_select(&j,&io,0));
+    uint8_t meta[64];memcpy(meta,flash+PROFILE_SEALED_META,64);
+    meta[5]=3;meta[8]=9;uint32_t crc=profile_crc32(meta,56);memcpy(meta+56,&crc,4);
+    memcpy(flash+PROFILE_SEALED_META+64,meta,64);
+    assert(profile_journal_mount(&j,&io,&scratch) && j.active==0 && j.meta_generation==9 && j.meta_slot==3);
+    assert(!profile_journal_is_active(&j,0));
+    old=operations;assert(profile_journal_select(&j,&io,0) && operations==old+1);
+    assert(profile_journal_mount(&j,&io,&scratch) && j.meta_generation==10 && j.active==0 && profile_journal_is_active(&j,0));
+    assert(profile_journal_select(&j,&io,1));
+    assert(profile_journal_mount(&j,&io,&scratch) && j.active==1);
+    /* Reset: seals and metadata invalidated with read-back; blank pages are not rewritten. */
+    memcpy(image,flash,sizeof(image));old=operations;
+    assert(profile_journal_reset(&j,&io,&scratch) && j.mounted && !j.mask && j.active==255);
+    assert(operations==old+2+4); /* two record seals, four metadata pages */
+    assert(!memcmp(flash,image,0xF000) && !memcmp(flash+0xFA00,image+0xFA00,1536));
+    old=operations;assert(profile_journal_reset(&j,&io,&scratch) && operations==old);
+    memset(flash+0xF000,0xFF,2560);assert(profile_journal_reset(&j,&io,&scratch) && operations==old);
+    /* Reset recovers an area mount refuses, and reports a failed page. */
+    memset(flash+0xF000,0,2560);
+    encode(0,0,1);assert(profile_sealed_write_io(replace,0,0,0,&scratch)==STOCK_PG_OK);
+    encode(1,0x80000000u,2);assert(profile_sealed_write_io(replace,0,1,0,&scratch)==STOCK_PG_OK);
+    assert(!profile_journal_mount(&j,&io,&scratch));
+    failure=operations;prefix=0;assert(!profile_journal_reset(&j,&io,&scratch) && !j.mounted);failure=-1;
+    assert(profile_journal_reset(&j,&io,&scratch) && !j.mask);
+    save(&j,2,5);assert(profile_journal_mount(&j,&io,&scratch) && j.active==2 && value(&j,2)==5);
+    printf("Journal PASS: four protected profiles, settings/CRC/seal, %u modeled prefix cuts, metadata old/new, no-op suppression, wear rotation, wrap/half-window refusal, equal-generation order, dangling metadata, reset; no hardware claim\n",cuts);
 }

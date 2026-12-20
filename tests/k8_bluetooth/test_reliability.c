@@ -22,6 +22,22 @@ static bt_frame_t attempts[128];
 static unsigned starts, aborts, clears, usb_reports;
 static host_driver_t *host;
 uint32_t layer_state;
+#ifdef K8_BLUETOOTH_DEBUG
+uint8_t bt_rgb_boot_mode(void){return 0;}
+uint8_t bt_rgb_boot_enabled(void){return 1;}
+uint8_t bt_spi_phase(void){return 2;}
+void bt_spi_registers(uint32_t out[6]){memset(out,0,6*sizeof *out);}
+void bt_spi_stats(bt_spi_stats_t *s){memset(s,0,sizeof *s);}
+void k8_feedback_diag(uint8_t p[24]){memset(p,0,24);}
+bool k8_feedback_test_idle(uint32_t t,bool b,bool i){(void)t;(void)b;(void)i;return false;}
+#endif
+static bool usb_suspended, usb_wakeup_allowed, usb_lights_off;
+static unsigned usb_wakeups;
+bool k8_usb_suspended(void){return usb_suspended;}
+bool k8_usb_wakeup_allowed(void){return usb_wakeup_allowed;}
+void k8_usb_sleep(void){usb_lights_off=true;}
+void k8_usb_resume(void){usb_lights_off=false;}
+void k8_usb_wakeup(void){++usb_wakeups;usb_suspended=false;}
 
 static bool start(const bt_frame_t *frame) {
     assert(!in_flight);
@@ -105,6 +121,12 @@ static void fail_report(bool timeout){
     assert(k8_bt_state.radio==BT_RADIO_CONNECTED); /* no fabricated RF event */
     assert(k8_bt_link.count==4);result=BT_HW_DONE;
 }
+static unsigned os_commands(unsigned from,uint8_t code){
+    unsigned n=0;
+    for(unsigned i=from;i<starts;++i)
+        if(attempts[i].length==3 && attempts[i].data[0]==0xA6 && attempts[i].data[2]==code)++n;
+    return n;
+}
 int main(int argc,char **argv){
     assert(argc==2);
     if(!strcmp(argv[1],"startup")){
@@ -117,6 +139,24 @@ int main(int argc,char **argv){
         step(2000);pump(6);
         assert(starts==6 && attempts[4].data[2]==0x81 && attempts[5].data[2]==0x75);
         fresh_key();puts("Reliability PASS: startup");return 0;
+    }
+    if(!strcmp(argv[1],"usb_suspend")){
+        host=&usb;k8_bt_init();step(1);step(25);
+        assert(k8_bt_state.route==BT_ROUTE_USB && !k8_bt_state.switching);
+        usb_suspended=true;step(1);assert(usb_lights_off && !usb_wakeups);
+        matrix[0]=1;pump(600);assert(!usb_wakeups); /* host did not enable remote wakeup */
+        usb_wakeup_allowed=true;step(1);assert(usb_wakeups==1);
+        step(1);assert(!usb_lights_off); /* bus resumed: lights restored */
+        matrix[0]=0;usb_suspended=true;step(1);assert(usb_lights_off);
+        pump(600);assert(usb_wakeups==1); /* no key: no wakeup */
+        matrix[0]=1;step(1);assert(usb_wakeups==2);
+        usb_suspended=true;pump(100);assert(usb_wakeups==2); /* rate limited */
+        pump(450);assert(usb_wakeups==3);
+        matrix[0]=0;usb_suspended=true;step(1);assert(usb_lights_off);
+        pins=0xE0;step(1);step(20);step(1); /* Bluetooth route ignores USB suspend */
+        assert(!usb_lights_off);
+        matrix[0]=1;pump(600);assert(usb_wakeups==3);
+        puts("Reliability PASS: usb_suspend");return 0;
     }
     established();
     if(!strcmp(argv[1],"normal")){
@@ -149,6 +189,7 @@ int main(int argc,char **argv){
         key(2,4);assert(starts==first && k8_bt_link.count==count);
         matrix[0]=0;step(1);fresh_key();
         assert(k8_bt_state.radio==BT_RADIO_DISCONNECTED);
+#ifdef K8_BLUETOOTH_DEBUG
     } else if(!strcmp(argv[1],"reset")){
         result=BT_HW_FAULT;key(2,4);step(1);step(1);
         result=BT_HW_DONE;event(0x76);pump(24);
@@ -158,6 +199,7 @@ int main(int argc,char **argv){
         assert(!k8_bt_link.stats.failures && !k8_bt_link.stats.timeouts);
         assert(k8_bt_state.radio==BT_RADIO_CONNECTED && !k8_bt_link.count);
         assert(starts==first && clears==clean);fresh_key();
+#endif
     } else if(!strcmp(argv[1],"wrap")){
         k8_bt_link.stats.failures=UINT32_MAX;k8_bt_link.stats.timeouts=UINT32_MAX;
         unsigned first=starts;step(1);assert(starts==first && !k8_bt_link.count);
@@ -193,6 +235,31 @@ int main(int argc,char **argv){
         key(2,4);pump(5);assert(starts==first && !k8_bt_link.count);
         /* A fresh OS switch, not a radio event, resolves OS-command uncertainty. */
         pins=0xE0;step(1);step(20);pump(12);fresh_key();
+    } else if(!strcmp(argv[1],"control_retry")){
+        /* One failed OS command is re-sent automatically; HID resumes after it. */
+        pins=0xA0;step(1);step(20);result=BT_HW_FAULT;step(1);result=BT_HW_DONE;
+        event(0x76);pump(12);unsigned first=starts;
+        key(2,4);pump(5);assert(starts==first && !k8_bt_link.count);
+        pump(300);assert(os_commands(first,0x74)==1);
+        pump(20);fresh_key();
+    } else if(!strcmp(argv[1],"control_limit")){
+        /* A persistent fault stops after the retry limit and stays blocked. */
+        unsigned first=starts;
+        pins=0xA0;step(1);step(20);result=BT_HW_FAULT;pump(3000);
+        assert(os_commands(first,0x74)==4); /* original + three re-sends */
+        result=BT_HW_DONE;event(0x76);pump(1000);unsigned later=starts;
+        key(2,4);pump(5);assert(starts==later);
+        pins=0xE0;step(1);step(20);pump(12);fresh_key(); /* explicit switch recovers */
+    } else if(!strcmp(argv[1],"control_dropped")){
+        /* An OS command discarded by a slot release is not lost. */
+        unsigned first=starts;result=BT_HW_BUSY;
+        pins=0xA0;step(1);step(20);assert(k8_bt_link.active && os_commands(first,0x74)==1);
+        layer_state=2;keyrecord_t record={.event={true}};
+        assert(!k8_bt_process_record(KC_1+1,&record));
+        result=BT_HW_DONE;pump(20);
+        record.event.pressed=false;layer_state=0;assert(!k8_bt_process_record(KC_1+1,&record));
+        event(0x76);pump(300);assert(os_commands(first,0x74)==2);
+        pump(20);fresh_key();
     } else if(!strcmp(argv[1],"cable")){
         fail_report(false);result=BT_HW_BUSY;pins=0x60;step(1);step(20);
         assert(k8_bt_state.switching);pump(510);assert(k8_bt_state.switching);

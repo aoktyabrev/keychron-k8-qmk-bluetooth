@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Cable-only PG session: no timer/SPI ISR is allowed to span a PG stall.
- * GPIO0 bits0..5 temporarily use the qualified A2 input/pull-up state.
+ * GPIO0 bits0..5 temporarily use the hardware-verified A2 input/pull-up state.
  * Matrix pins and PFPA are never reconfigured. */
 #include "profile_session.h"
 #include "hal.h"
@@ -58,7 +58,7 @@ bool k8_profile_session_begin(profile_session_t *s) {
     /* Release GPIO before raising its latch: never drive A0 request high. */
     SN_GPIO0->MODE&=~0x3Fu;SN_GPIO0->BSET=0x3Fu;
     SN_GPIO0->CFG=(SN_GPIO0->CFG&~0xFFFu)|0xAAAu;
-    SN_SYS1->AHBCLKEN&=~(1u<<12); /* Same disabled SPI clock as qualified R2. */
+    SN_SYS1->AHBCLKEN&=~(1u<<12); /* SPI clock off, as in the hardware-verified PG sequence. */
     bool safe=session_safe();chSysUnlock();
     if(!safe){k8_profile_session_end(s);return false;}
     return true;

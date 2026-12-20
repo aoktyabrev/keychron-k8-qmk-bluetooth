@@ -12,13 +12,12 @@ enum { DIM = 0xF000, BRIGHT, LIGHT, LIGHT_FN, LAUNCHPAD };
 enum { X = 1, L = 2, K = 4, C = 8 };
 /* Twelve F keys, screenshot, assistant, lamp, and six local RGB controls. */
 static uint16_t held[21];
-static uint8_t combo_keys, combo_kind, own_mods, battery_code;
-static bool combo_fired, win_media, mac_fkeys, effect_locked, battery_waiting, lamp_consumed;
-static uint32_t combo_at, battery_at;
+static uint8_t combo_keys, combo_kind, own_mods;
+static bool combo_fired, win_media, mac_fkeys, effect_locked, lamp_consumed;
+static uint32_t combo_at;
 bool k8_factory_effect_locked(void) { return effect_locked; }
 void k8_factory_set_effect_locked(bool locked) { effect_locked=locked; }
 
-static bool fn_down(void) { return (layer_state & (1u << 1)) != 0; }
 static uint8_t combo_bit(uint16_t key) {
     switch (key) { case KC_X: return X; case KC_L: return L; case KC_K: return K; case KC_C: return C; }
     return 0;
@@ -79,11 +78,10 @@ static void action(uint16_t code, bool down) {
 bool k8_factory_process(uint16_t key, keyrecord_t *record) {
     /* QMK clears weak modifiers before every physical key-down. */
     update_mods();
-    bool down = record->event.pressed, fn = fn_down(), mac = k8_bt_is_mac();
+    bool down = record->event.pressed, fn = k8_fn_held(), mac = k8_bt_is_mac();
     uint8_t bit = combo_bit(key);
     if (bit && !down && (combo_keys & bit)) { combo_keys &= ~bit; return false; }
     if (bit && down && fn) { combo_keys |= bit; return false; }
-    if (key == KC_B && fn && down) { battery_waiting = true; battery_at = timer_read32(); battery_code = 0; }
     int8_t slot = key_slot(key);
     if (slot < 0) return true;
     /* Releases use the action chosen at press, even if Fn was released first. */
@@ -116,7 +114,7 @@ bool k8_factory_process(uint16_t key, keyrecord_t *record) {
 void k8_factory_task(void) {
     uint32_t now = timer_read32();
     uint8_t kind = 0;
-    if (fn_down()) {
+    if (k8_fn_held()) {
         if ((combo_keys & L) && held[14] == LIGHT_FN) kind = 1;
         else if (!k8_bt_is_mac() && (combo_keys & (X | L)) == (X | L)) kind = 2;
         else if (k8_bt_is_mac() && (combo_keys & (K | C)) == (K | C)) kind = 3;
@@ -128,20 +126,7 @@ void k8_factory_task(void) {
         if (kind == 2) win_media = !win_media;
         if (kind == 3) mac_fkeys = !mac_fkeys;
     }
-    if ((uint32_t)(now - battery_at) >= 1000) { battery_waiting = false; battery_code = 0; }
 }
-void k8_factory_status(uint8_t code) {
-    if (battery_waiting && (uint32_t)(timer_read32() - battery_at) < 1000 && (code == 1 || code == 2 || code == 4)) {
-        battery_code = code; battery_waiting = false; battery_at = timer_read32();
-    }
-}
-void k8_factory_indicators(void) {
-    if (battery_code && rgb_matrix_is_enabled()) {
-        uint8_t level = rgb_matrix_get_val();
-        rgb_matrix_set_color_all(battery_code == 1 ? level : 0, battery_code == 4 ? level : 0, battery_code == 2 ? level : 0);
-    }
-}
-
 bool k8_factory_idle(void) {
     for (uint8_t i = 0; i < 21; ++i) if (held[i]) return false;
     return combo_keys == 0;

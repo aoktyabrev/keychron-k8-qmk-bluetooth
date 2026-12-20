@@ -1,5 +1,5 @@
-/* B2_RAM only. Deterministic startup lighting before SPI is enabled.
- * All settings and direct colours stay in RAM; brightness deliberately 64/255. */
+/* Deterministic startup lighting before SPI is enabled and before a stored
+ * profile is applied. Settings stay in RAM; brightness deliberately 64/255. */
 #include "bt_rgb_boot.h"
 #include "rgb_matrix.h"
 #include "openrgb.h"

@@ -10,13 +10,16 @@ typedef struct {
     uint32_t rgb_unmasked;
 } bt_metrics_t;
 _Static_assert(sizeof(bt_metrics_t) <= 96, "diagnostic SRAM budget");
+/* Scan-gap, GPIO-edge and RGB ISR timing metrics: diagnostic builds only. */
+#ifdef K8_BLUETOOTH_DEBUG
 void bt_metrics_init(uint32_t now);
 uint32_t bt_metrics_scan(uint32_t now, uint8_t pins);
 void bt_metrics_reset(void); /* caller masks IRQ; no peripheral/Flash writes */
 const bt_metrics_t *bt_metrics_get(void); /* snapshot with IRQ masked on MCU */
 void bt_metrics_rgb_mask_observed(bool unmasked);
 void bt_metrics_rgb_record(uint16_t start, uint16_t end);
-#ifndef K8_BT_HOST_TEST
+#endif
+#if defined(K8_BLUETOOTH_DEBUG) && !defined(K8_BT_HOST_TEST)
 #include "hal.h"
 #if OSAL_ST_MODE != OSAL_ST_MODE_FREERUNNING
 #error "RGB diagnostics require the existing free-running ST counter"

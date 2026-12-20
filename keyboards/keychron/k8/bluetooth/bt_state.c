@@ -46,7 +46,7 @@ void bt_state_route(bt_state_t *s, bt_route_t r, uint32_t now) {
 bool bt_state_route_ready(bt_state_t *s, bool keys_up, uint32_t now) {
     if (!s->switching) return false;
     if (s->link->count && (uint32_t)(now - s->route_since) < 500) return false;
-    /* 500ms is an alpha fail-open deadline, not proof of remote release delivery. */
+    /* 500 ms fail-open deadline; it does not prove remote release delivery. */
     if (!keys_up) return false;
     bt_transport_cancel(s->link); s->route = s->desired; s->switching = false; s->leds = 0;
     return true;

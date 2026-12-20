@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #pragma once
 #include "profile_storage.h"
-/* Offline codec preparation only; not linked into any firmware writer.
- * All RGB/UI settings belong to the profile saved by an explicit action.
+/* Profile record codec (format v2). Pure serialization; I/O is in
+ * profile_journal.c. All RGB/UI settings belong to the explicitly saved profile.
  * A shared active-slot journal selects which full record to restore on boot. */
 enum { PROFILE_V2_VERSION=2, PROFILE_V2_MODE_MAX=41,
        PROFILE_V2_RGB_ENABLED=1, PROFILE_V2_EFFECT_LOCKED=2, PROFILE_V2_SLEEP_DISABLED=4 };

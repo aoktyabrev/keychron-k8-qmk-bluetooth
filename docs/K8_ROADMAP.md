@@ -32,14 +32,20 @@ memory cost, and only then a choice between reuse, adaptation and new code.
 
 ## Upstream contributions
 
-Proposed, not yet opened. Check current upstream code and open PRs first; do
-not duplicate the existing RAW RX check or Direct-brightness option, and do not
-present NO_LED handling or K8 Bluetooth as first implementations.
+Prepared against SonixQMK on 2026-12-20 after comparing current branches and
+open PRs; not yet opened:
 
-- OpenRGB `0x0D` request validation (lengths, counts, indexes before use).
-- SN32 RGB driver: bounds on `NO_LED` matrix entries.
-- SN32 USB low-level ordering/interrupt-masking fixes from the Contrib fork.
-- Non-blocking USB suspend handling for keyboards that use `NO_USB_STARTUP_CHECK`.
+- ChibiOS-Contrib `sn32_develop`: `usb_lld_start_in` keeps the caller's lock
+  state instead of re-enabling interrupts inside an I-class critical section.
+- qmk_firmware `sn32_develop`: `sn32f2xx_set_color` ignores out-of-range
+  indexes such as `NO_LED`.
+- qmk_firmware `sn32_master_openrgb`: OpenRGB `0x0D` request lengths, counts and
+  indexes validated before use.
+
+Not proposed: the USB interrupt-flag ordering (upstream fixed the original
+defect differently in 2023), `NO_LED` PWM handling (already upstream and in an
+open PR), and non-blocking suspend (a QMK core design change). Bluetooth support
+for the K8 through upstream's `iton_bt` driver is a possible larger contribution.
 
 ## Explicitly out of scope
 

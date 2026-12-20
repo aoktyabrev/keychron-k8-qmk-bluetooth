@@ -39,8 +39,9 @@ Checked against SonixQMK on 2026-12-20 (current branches and open PRs):
   interrupts inside an I-class critical section.
 - Opened [qmk_firmware#508](https://github.com/SonixQMK/qmk_firmware/pull/508):
   `sn32f2xx_set_color` ignores out-of-range indexes such as `NO_LED`.
-- Prepared, not opened: OpenRGB `0x0D` request validation for
-  `sn32_master_openrgb`, a branch unchanged since 2023.
+- Opened [qmk_firmware#509](https://github.com/SonixQMK/qmk_firmware/pull/509):
+  OpenRGB `0x0D` request validation for `sn32_master_openrgb`, a branch
+  unchanged since 2023.
 
 Not proposed: the USB interrupt-flag ordering (upstream fixed the original
 defect differently in 2023), `NO_LED` PWM handling (already upstream and in an

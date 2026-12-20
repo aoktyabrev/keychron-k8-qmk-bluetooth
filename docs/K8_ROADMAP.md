@@ -32,15 +32,15 @@ memory cost, and only then a choice between reuse, adaptation and new code.
 
 ## Upstream contributions
 
-Prepared against SonixQMK on 2026-12-20 after comparing current branches and
-open PRs; not yet opened:
+Checked against SonixQMK on 2026-12-20 (current branches and open PRs):
 
-- ChibiOS-Contrib `sn32_develop`: `usb_lld_start_in` keeps the caller's lock
-  state instead of re-enabling interrupts inside an I-class critical section.
-- qmk_firmware `sn32_develop`: `sn32f2xx_set_color` ignores out-of-range
-  indexes such as `NO_LED`.
-- qmk_firmware `sn32_master_openrgb`: OpenRGB `0x0D` request lengths, counts and
-  indexes validated before use.
+- Opened [ChibiOS-Contrib#74](https://github.com/SonixQMK/ChibiOS-Contrib/pull/74):
+  `usb_lld_start_in` keeps the caller's lock state instead of re-enabling
+  interrupts inside an I-class critical section.
+- Opened [qmk_firmware#508](https://github.com/SonixQMK/qmk_firmware/pull/508):
+  `sn32f2xx_set_color` ignores out-of-range indexes such as `NO_LED`.
+- Prepared, not opened: OpenRGB `0x0D` request validation for
+  `sn32_master_openrgb`, a branch unchanged since 2023.
 
 Not proposed: the USB interrupt-flag ordering (upstream fixed the original
 defect differently in 2023), `NO_LED` PWM handling (already upstream and in an

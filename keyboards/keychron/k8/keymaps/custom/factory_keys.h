@@ -6,7 +6,5 @@ void k8_factory_task(void);
 void k8_factory_status(uint8_t code);
 void k8_factory_indicators(void);
 bool k8_factory_idle(void);
-#ifdef K8_PROFILE_STORAGE
 bool k8_factory_effect_locked(void);
 void k8_factory_set_effect_locked(bool locked);
-#endif

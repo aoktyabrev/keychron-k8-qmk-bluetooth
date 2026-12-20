@@ -6,10 +6,8 @@
 #include "bt_spi_sn32.h"
 #include "bt_debug.h"
 #include "bt_hal.h"
-#ifdef K8_BT_DIAGNOSTICS_V2
 #include "bt_metrics.h"
 void bt_debug_clear_stats(void) {}
-#endif
 #include "host.h"
 
 mock_gpio_t mock_gpio0,mock_gpio3;
@@ -105,7 +103,6 @@ int main(void) {
     mock_gpio3.DATA=0x30;task(1);task(20);now+=2000;
     for(unsigned i=0;i<1000;++i)task(1);
     assert(k8_bt_link.stats.timeouts && !k8_bt_link.count);
-#ifdef K8_BT_DIAGNOSTICS_V2
     bt_spi_stats_t before, after; bt_spi_stats(&before);
     uint32_t mode=mock_gpio0.MODE, cfg=mock_gpio0.CFG, ctrl=regs[R_CTRL0];
     unsigned saved_wire=wire_length;
@@ -113,6 +110,5 @@ int main(void) {
     assert(bt_metrics_get()->generation==1 && !k8_bt_link.stats.timeouts);
     assert(!after.irq && !after.resets && !after.fifo_errors);
     assert(mock_gpio0.MODE==mode && mock_gpio0.CFG==cfg && regs[R_CTRL0]==ctrl && wire_length==saved_wire);
-#endif
     puts("QMK adapter: USB/BT routing, no leakage, release barrier, Fn release, soft Off and absent Cypress passed");
 }

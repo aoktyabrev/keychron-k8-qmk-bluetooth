@@ -8,10 +8,6 @@
 #include "raw_hid.h"
 #include "version.h"
 
-#ifdef K8_BT_RGB_TX_LOAD
-static unsigned load_packets,load_leds;
-void bt_load_openrgb_update(uint8_t leds){assert(leds);++load_packets;load_leds+=leds;}
-#endif
 led_config_t g_led_config;
 const uint16_t keymaps[1][MATRIX_ROWS][MATRIX_COLS] = {{{4, 5, 6}}};
 static RGB rendered[DRIVER_LED_TOTAL];
@@ -216,19 +212,7 @@ static void malformed_packets(void) {
 int main(void) {
     valid_packets();
 #ifndef LEGACY_VALID_ONLY
-#ifdef K8_BT_RGB_TX_LOAD
-    assert(load_packets==2 && load_leds==3);
-    unsigned packets=load_packets,leds=load_leds;
-#endif
     malformed_packets();
-#ifdef K8_BT_RGB_TX_LOAD
-    /* Some malformed fixtures deliberately include valid boundary packets.
-       A separate rejected batch must never change the accepted count. */
-    uint8_t bad[RAW_EPSIZE]={OPENRGB_DIRECT_MODE_SET_LEDS,2,0,1,2,3,255,1,2,3};
-    packets=load_packets;leds=load_leds;receive(bad,sizeof(bad));
-    assert(load_packets==packets && load_leds==leds);
-    bad[1]=0;receive(bad,sizeof(bad));assert(load_packets==packets);
-#endif
 #endif
     puts("OpenRGB checks passed");
     return 0;

@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "profile_sealed.h"
-#include "flash_qualification.h"
 
 /* ASSUMPTION: PG replaces exactly 64 bytes, including both bit directions.
  * No silicon, voltage, stalls, retention or analog torn-bit model. */
@@ -62,110 +61,6 @@ static bool record_valid(unsigned index) {
     memcpy(&record, flash + STOCK_PG_START + index * 384, 320);
     memcpy(seal, flash + STOCK_PG_START + index * 384 + 320, 64);
     return profile_sealed_valid(&record, seal);
-}
-static unsigned irq_mask, lock_count;
-static flash_qualification_t *cancel_on_unlock;
-static uint32_t lock_test(void) { unsigned old = irq_mask; irq_mask = 1; ++lock_count; return old; }
-static void unlock_test(uint32_t previous) {
-    irq_mask = previous;
-    if (cancel_on_unlock) flash_qualification_usb_cancel(cancel_on_unlock);
-}
-static void finish_checks(flash_qualification_t *q, bool safe) {
-    for (unsigned i = 0; i < 2049; ++i) flash_qualification_task(q, &port, safe, 0x63, lock_test, unlock_test);
-}
-static void test_qualification(void) {
-    flash_qualification_t q;
-    uint8_t command[32] = {'K','8','D','P',0xA0}, report[32], backup[64];
-    memset(flash, 0x69, sizeof(flash)); reset_model();
-    memcpy(before, flash, sizeof(flash));
-    flash_qualification_init(&q, &port);
-    finish_checks(&q, true);
-    assert(q.state == FLASH_QUAL_READY && !writes);
-    const uint32_t spi_reset = 0x00040F00u;
-    assert(spi_reset != 0 && flash_qualification_spi_disabled(spi_reset));
-    assert((247u | (flash_qualification_spi_disabled(spi_reset) ? 8u : 0u)) == 255u);
-    assert((247u | (flash_qualification_spi_disabled(spi_reset | 1u) ? 8u : 0u)) == 247u);
-    for (unsigned bit = 1; bit < 32; ++bit) {
-        assert(flash_qualification_spi_disabled(1u << bit));
-        assert(!flash_qualification_spi_disabled((1u << bit) | 1u));
-    }
-    for (uint32_t configuration = 0; configuration < 0x80000u; configuration += 2) {
-        assert(flash_qualification_spi_disabled(configuration));
-        assert(!flash_qualification_spi_disabled(configuration | 1u));
-    }
-    for (unsigned chunk = 0; chunk < 3; ++chunk) {
-        command[3] = 'V'; command[4] = chunk+1;
-        flash_qualification_command(&q, command, 32);
-        flash_qualification_report(&q, report);
-        assert(report[4] == chunk+1 && report[5] == chunk*24 && report[6] <= 24);
-        memcpy(backup+report[5], report+7, report[6]);
-        uint8_t checksum = 0;
-        for (unsigned i = 0; i < 32; ++i) checksum ^= report[i];
-        assert(checksum == 0 && writes == 0);
-    }
-    assert(!memcmp(backup, flash+FLASH_QUAL_PAGE, 64));
-    q.spi_ctrl0 = spi_reset; q.spi_clock_enabled = 1;
-    command[3] = 'V'; command[4] = 4;
-    flash_qualification_command(&q, command, 32);
-    flash_qualification_t snapshot_before = q;
-    flash_qualification_report(&q, report);
-    assert(!memcmp(&q, &snapshot_before, sizeof(q)) && writes == 0);
-    assert(report[3] == 2 && report[4] == 4 && report[12] == 1);
-    uint32_t reported_ctrl0; memcpy(&reported_ctrl0, report+8, 4); assert(reported_ctrl0 == spi_reset);
-    q.spi_clock_enabled = 0;
-    flash_qualification_report(&q, report); assert(report[12] == 0 && writes == 0);
-    command[4] = 0; flash_qualification_command(&q, command, 32);
-    command[3] = 'P';
-    for (unsigned step = 0; step < 4; ++step) {
-        unsigned old_programs = programs;
-        command[4] = 0xA0+step;
-        flash_qualification_command(&q, command, 32);
-        flash_qualification_command(&q, command, 32); /* Duplicate pending ignored. */
-        assert(q.state == FLASH_QUAL_PENDING && q.request_id == step+1);
-        irq_mask = step & 1;
-        finish_checks(&q, true);
-        assert(irq_mask == (step & 1) && q.result == 0 && q.next == step+1);
-        assert(q.before == q.after && programs == old_programs+1);
-        flash_qualification_command(&q, command, 32); /* Stale completed step ignored. */
-        finish_checks(&q, true);
-        assert(programs == old_programs+1);
-    }
-    assert(q.state == FLASH_QUAL_DONE && programs == 4 && !memcmp(flash, before, sizeof(flash)));
-    finish_checks(&q, true); assert(programs == 4);
-
-    reset_model(); flash_qualification_init(&q, &port); finish_checks(&q, true);
-    command[4] = 0xA0; flash_qualification_command(&q, command, 32);
-    finish_checks(&q, false);
-    assert(q.state == FLASH_QUAL_FAILED && q.result == 0x80 && !writes);
-    finish_checks(&q, true); assert(!writes);
-
-    reset_model(); flash_qualification_init(&q, &port); finish_checks(&q, true);
-    flash_qualification_command(&q, command, 32);
-    flash_qualification_task(&q, &port, true, 0x63, lock_test, unlock_test);
-    flash[0x1000] ^= 128;
-    finish_checks(&q, true);
-    assert(q.state == FLASH_QUAL_FAILED && q.result == 0x81 && programs == 1);
-    finish_checks(&q, true); assert(programs == 1);
-
-    reset_model(); flash_qualification_init(&q, &port); finish_checks(&q, true);
-    for (unsigned i = 5; i < 32; ++i) {
-        command[i] = 1; flash_qualification_command(&q, command, 32); command[i] = 0;
-        assert(q.state == FLASH_QUAL_READY);
-    }
-    flash_qualification_command(&q, command, 31);
-    assert(q.state == FLASH_QUAL_READY && !writes);
-
-    flash_qualification_command(&q, command, 32);
-    flash_qualification_usb_cancel(&q); finish_checks(&q, true);
-    assert(q.state == FLASH_QUAL_FAILED && q.result == 0x82 && !writes);
-    flash_qualification_command(&q, command, 32); finish_checks(&q, true);
-    assert(!writes); /* Resume cannot replay an accepted pending command. */
-
-    reset_model(); flash_qualification_init(&q, &port); finish_checks(&q, true);
-    flash_qualification_command(&q, command, 32);
-    cancel_on_unlock = &q; finish_checks(&q, true); cancel_on_unlock = NULL;
-    assert(q.state == FLASH_QUAL_FAILED && q.result == 0x82 && programs == 1);
-    finish_checks(&q, true); assert(programs == 1);
 }
 int main(void) {
     uint32_t page[16];
@@ -239,8 +134,6 @@ int main(void) {
         assert(!profile_sealed_valid(&record, seal));
         seal[bit / 32] ^= 1u << (bit % 32);
     }
-    test_qualification();
     puts("PG backend + sealed transaction PASS: 455 prefix cuts, 512 seal corruptions; RAM replacement assumption only");
-    puts("R2 SPIEN interlock PASS: reset/config/reserved bits, 524288 field combinations, fixed read-only CTRL0 snapshot");
     return 0;
 }

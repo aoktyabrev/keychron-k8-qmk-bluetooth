@@ -23,6 +23,4 @@ typedef enum {
 
 stock_pg_result_t stock_pg_replace64(const stock_pg_port_t *port, uint32_t address,
                                     const uint32_t words[16], uint32_t polls);
-#ifdef K8_STOCK_PG_QUALIFICATION
 extern const stock_pg_port_t stock_pg_sn32_port;
-#endif

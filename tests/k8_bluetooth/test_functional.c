@@ -7,7 +7,6 @@
 #include "bt_stack_probe.h"
 #include "bt_debug.h"
 #include "bt_hal.h"
-#ifdef K8_STATUS_POWER
 #include "runtime_feedback.h"
 #include "rgb_matrix.h"
 led_config_t g_led_config;
@@ -15,7 +14,6 @@ uint8_t rgb_matrix_is_enabled(void){return 1;}
 uint8_t rgb_matrix_get_val(void){return 64;}
 void rgb_matrix_set_color_all(uint8_t r,uint8_t g,uint8_t b){(void)r;(void)g;(void)b;}
 void rgb_matrix_set_color(int i,uint8_t r,uint8_t g,uint8_t b){assert(i>=0&&i<87);(void)r;(void)g;(void)b;}
-#endif
 #ifdef FUNCTIONAL_RGB_COEXIST
 #include "rgb_matrix.h"
 #endif
@@ -135,7 +133,6 @@ int main(void){
 static host_driver_t *host;
 static unsigned usb_keys;
 static report_keyboard_t usb_last;
-#ifdef K8_FACTORY_KEYS
 static report_keyboard_t qmk_report;
 report_keyboard_t *keyboard_report = &qmk_report;
 static uint8_t real_mods, weak_mods;
@@ -144,7 +141,6 @@ uint8_t get_weak_mods(void){return weak_mods;}
 uint8_t has_anykey(report_keyboard_t *p){for(unsigned i=0;i<6;i++)if(p->keys[i])return 1;return 0;}
 void k8_factory_status(uint8_t code){(void)code;}
 bool k8_factory_idle(void){return true;}
-#endif
 static uint32_t matrix[6];
 uint32_t layer_state;
 extern bt_state_t k8_bt_state;
@@ -207,7 +203,6 @@ int main(void){
   first=nwire;host->send_consumer(0);pump(60);
   assert(nwire-first==3 && wire[first]==0xA3 && !wire[first+1] && !wire[first+2]);
  }
-#ifdef K8_STATUS_POWER
  /* Fixed Feature command arms only local RGB idle; it emits no SPI command. */
  pump(3100);unsigned idle_wire=nwire;
  k8_bt_debug_command((const uint8_t *)"K8DI",4);task();
@@ -220,11 +215,9 @@ int main(void){
  wake_record.event.pressed=false;assert(k8_feedback_key(KC_A,&wake_record));
  memset(&key,0,sizeof key);host->send_keyboard(&key);pump(60);
  assert(!occurrences(0x65) && !occurrences(0x68) && !occurrences(0x70));
-#endif
  mock_gpio3.DATA=0x10;task();now+=20;task();pump(600);
  assert(k8_bt_state.route==BT_ROUTE_USB && !k8_bt_state.switching);
  key.keys[0]=5;host->send_keyboard(&key);assert(usb_last.keys[0]==5);
-#ifdef K8_FACTORY_KEYS
  /* OS switch remains deferred until both physical and QMK reports are up. */
  assert(!k8_bt_is_mac());
  mock_gpio3.DATA=0;matrix[0]=1;real_mods=4;qmk_report.mods=4;
@@ -243,7 +236,6 @@ int main(void){
  memset(&key,0,sizeof key);host->send_keyboard(&key);pump(60);
  mock_gpio3.DATA=0x10;task();now+=25;task();pump(600);
  assert(k8_bt_state.route==BT_ROUTE_USB && !k8_bt_is_mac());
-#endif
  /* No raw reinit/off/on commands may bypass the functional state machine. */
  k8_bt_debug_command((const uint8_t *)"K8D0",4);task();assert(k8_bt_state.route==BT_ROUTE_USB);
  /* No Cypress clocks: bounded foreground work, no retries, USB remains recoverable. */

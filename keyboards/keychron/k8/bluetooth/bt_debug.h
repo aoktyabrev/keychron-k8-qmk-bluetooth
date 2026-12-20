@@ -14,10 +14,6 @@ static inline bool k8_bt_debug_setup_match(const uint8_t p[8], uint8_t interface
            (set ? p[6] == 32 : (p[6] > 0 && p[6] <= 33));
 }
 
-#ifdef K8_BT_DIAGNOSTICS_V2
 void bt_debug_clear_stats(void);
-#endif
 
-#ifdef K8_BT_RX_CAPTURE
 void bt_debug_rx_capture(const uint8_t *, uint8_t, uint8_t result, uint32_t time_ms);
-#endif

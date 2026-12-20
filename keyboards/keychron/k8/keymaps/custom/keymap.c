@@ -18,21 +18,10 @@
  */
 
 #include QMK_KEYBOARD_H
-#ifdef K8_PROFILE_STORAGE
 #    include "rgb_profiles.h"
-#endif
-#ifdef K8_FLASH_READONLY_PROBE
-#    include "flash_probe.h"
-#endif
-#ifdef K8_STATUS_POWER
 #    include "runtime_feedback.h"
-#endif
-#ifdef K8_BLUETOOTH_ENABLE
 #    include "bluetooth.h"
-#endif
-#ifdef K8_FACTORY_KEYS
 #    include "factory_keys.h"
-#endif
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
@@ -59,7 +48,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH,          KC_RSFT,                       KC_UP,
         KC_LCTL, KC_LGUI, KC_LALT,                   KC_SPC,                                      KC_RALT, KC_RGUI, MO(1),   KC_RCTL,     KC_LEFT, KC_DOWN, KC_RGHT
     ),
-#ifdef K8_FACTORY_KEYS
     [1] = LAYOUT_tkl_ansi(
         _______,            _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
@@ -68,16 +56,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,                       _______,
         _______, _______, _______,                   _______,                                     _______, _______, _______, _______,     _______,_______, _______
     ),
-#else
-    [1] = LAYOUT_tkl_ansi(
-        RESET,            _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     RGB_SPI, RGB_SAI, RGB_HUI,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     RGB_SPD, RGB_SAD, RGB_HUD,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,
-        _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,                       RGB_VAI,
-        _______, _______, _______,                   _______,                                     _______, _______, _______, _______,     RGB_RMOD,RGB_VAD, RGB_MOD
-    ),
-#endif
     [2] = LAYOUT_tkl_ansi(
         _______,          _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
         _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,     _______, _______, _______,
@@ -119,12 +97,8 @@ bool dip_switch_update_user(uint8_t index, bool active){
 }
 
 void keyboard_post_init_user(void) {
-#ifdef K8_BLUETOOTH_ENABLE
   k8_bt_init();
-#endif
-#ifdef K8_PROFILE_STORAGE
   k8_profiles_init();
-#endif
   // Customise these values to desired behaviour
   //debug_enable=true;
   //debug_matrix=true;
@@ -132,41 +106,18 @@ void keyboard_post_init_user(void) {
   //debug_mouse=true;
 }
 
-#ifdef K8_BLUETOOTH_ENABLE
 void matrix_scan_user(void) {
-#ifdef K8_FLASH_READONLY_PROBE
-    k8_flash_probe_step();
-#endif
     k8_bt_task();
-#ifdef K8_FACTORY_KEYS
     k8_factory_task();
-#endif
-#ifdef K8_PROFILE_STORAGE
     k8_profiles_task();
-#endif
 }
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-#ifdef K8_STATUS_POWER
     if (!k8_feedback_key(keycode, record)) return false;
-#endif
-#ifdef K8_PROFILE_STORAGE
     if (!k8_profiles_process(keycode, record)) return false;
-#endif
-#ifdef K8_FACTORY_KEYS
     if (!k8_factory_process(keycode, record)) return false;
-#endif
     return k8_bt_process_record(keycode, record);
 }
-#ifdef K8_FACTORY_KEYS
 void rgb_matrix_indicators_user(void) {
-#ifdef K8_STATUS_POWER
     k8_feedback_indicators();
-#ifdef K8_PROFILE_STORAGE
     k8_profiles_indicators();
-#endif
-#else
-    k8_factory_indicators();
-#endif
 }
-#endif
-#endif

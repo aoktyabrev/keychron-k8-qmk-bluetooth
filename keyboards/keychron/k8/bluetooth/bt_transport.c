@@ -1,9 +1,7 @@
 #include "bt_transport.h"
 #include "bt_debug.h"
 #include <string.h>
-#ifdef K8_BT_RX_CAPTURE
 #include "bt_rx_capture.h"
-#endif
 
 void bt_transport_init(bt_transport_t *t, const bt_hw_ops_t *hw, bt_event_callback_t cb) {
     memset(t, 0, sizeof(*t)); t->hw = hw; t->event = cb;
@@ -20,23 +18,17 @@ static void finish(bt_transport_t *t) {
     --t->count; t->active = t->waiting = false;
 }
 void bt_transport_rx_reset(bt_transport_t *t) {
-#ifdef K8_BT_RX_CAPTURE
     if (t->rx_length) bt_debug_rx_capture(t->rx,t->rx_length,BT_CAPTURE_RESET,t->rx_since);
-#endif
     t->rx_length = 0;
 }
 bt_hw_result_t bt_transport_task(bt_transport_t *t, uint32_t now) {
     if (t->rx_length && (uint32_t)(now - t->rx_since) >= BT_RX_TIMEOUT_MS) {
-#ifdef K8_BT_RX_CAPTURE
         bt_debug_rx_capture(t->rx,t->rx_length,BT_CAPTURE_TIMEOUT,t->rx_since);
-#endif
         ++t->stats.rx_timeouts; t->rx_length = 0;
     }
     if (!t->count) return BT_HW_BUSY;
-#ifdef K8_BT_FUNCTIONAL
     /* Complete/expire an incoming frame before requesting a transmit direction. */
     if (t->rx_length && !t->active) return BT_HW_BUSY;
-#endif
     if (!t->waiting) { t->since = now; t->waiting = true; }
     if (t->active) {
         bt_hw_result_t r = t->hw->poll();
@@ -53,15 +45,11 @@ bt_hw_result_t bt_transport_task(bt_transport_t *t, uint32_t now) {
 }
 void bt_transport_receive(bt_transport_t *t, uint8_t b, uint32_t now) {
     if (t->rx_length == 0 && b != 0xB1 && b != 0xB6) {
-#ifdef K8_BT_RX_CAPTURE
         bt_debug_rx_capture(&b,1,BT_CAPTURE_ORPHAN,now);
-#endif
         ++t->stats.malformed; return;
     }
     if (t->rx_length >= sizeof(t->rx)) {
-#ifdef K8_BT_RX_CAPTURE
         bt_debug_rx_capture(t->rx,sizeof(t->rx),BT_CAPTURE_OVERFLOW,t->rx_since);
-#endif
         ++t->stats.malformed; t->rx_length = 0; return;
     }
     t->rx[t->rx_length++] = b; t->rx_since = now;
@@ -71,9 +59,7 @@ void bt_transport_receive(bt_transport_t *t, uint8_t b, uint32_t now) {
         bt_frame_t f = {.length = expected}; memcpy(f.data, t->rx, expected);
         bt_debug_frame(false, &f);
         bool decoded = bt_decode_event(t->rx, expected, &e);
-#ifdef K8_BT_RX_CAPTURE
         bt_debug_rx_capture(t->rx,expected,decoded ? (uint8_t)e.kind+1 : BT_CAPTURE_UNKNOWN,now);
-#endif
         if (decoded) { ++t->stats.received; if (t->event) t->event(&e); }
         else ++t->stats.malformed;
         t->rx_length = 0;

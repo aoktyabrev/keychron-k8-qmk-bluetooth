@@ -1,14 +1,6 @@
 #pragma once
 #include "bt_protocol.h"
-#if defined(K8_BT_FUNCTIONAL)
 #define BT_QUEUE_CAPACITY 6u /* four release frames plus slot and OS control */
-#elif defined(K8_BT_C3)
-/* C3 never submits generic TX. Keep one bounded sentinel slot for the shared
- * type/functions; the linker audit rejects any reachable generic producer. */
-#define BT_QUEUE_CAPACITY 1u
-#else
-#define BT_QUEUE_CAPACITY 8u
-#endif
 #define BT_TX_TIMEOUT_MS 100u /* stock 0x4884: 200 nominal 0.5 ms ticks */
 #define BT_RX_TIMEOUT_MS 100u /* experimental parser recovery policy, not a measured bus gap */
 typedef enum { BT_HW_BUSY, BT_HW_DONE, BT_HW_FAULT } bt_hw_result_t;

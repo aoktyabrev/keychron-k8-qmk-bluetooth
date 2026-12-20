@@ -11,7 +11,5 @@ bool k8_feedback_key(uint16_t key, keyrecord_t *record);
 void k8_feedback_indicators(void);
 void k8_feedback_diag(uint8_t payload[24]);
 bool k8_feedback_test_idle(uint32_t now, bool bluetooth, bool idle);
-#ifdef K8_PROFILE_STORAGE
 bool k8_feedback_sleep_disabled(void);
 void k8_feedback_set_sleep_disabled(bool disabled);
-#endif

@@ -29,13 +29,11 @@ static void wake(uint32_t now) {
     feedback.flags &= ~(ASLEEP | TEST_IDLE);
     feedback.activity_at = now;
 }
-#ifdef K8_PROFILE_STORAGE
 bool k8_feedback_sleep_disabled(void) { return (feedback.flags&AUTO_DISABLED)!=0; }
 void k8_feedback_set_sleep_disabled(bool disabled) {
     if(disabled)feedback.flags|=AUTO_DISABLED;else feedback.flags&=~AUTO_DISABLED;
     wake(timer_read32());
 }
-#endif
 static void pattern(uint8_t value, uint32_t now) {
     feedback.pattern = value; feedback.pattern_at = now;
 }

@@ -98,4 +98,3 @@ ASSERT(!DEFINED(FLASH_EraseSector) && !DEFINED(FLASH_ProgramPage) && !DEFINED(FL
 ASSERT(DEFINED(stock_pg_replace64) && DEFINED(k8_profile_replace), "qualified profile backend missing")
 
 ASSERT(!DEFINED(EEPROM_Erase), "physical QMK EEPROM is forbidden")
-ASSERT(__k8_forbid_flash_writes==0 && __k8_qualified_pg_profiles==1, "profile write admission missing")

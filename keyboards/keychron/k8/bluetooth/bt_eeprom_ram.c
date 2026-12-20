@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "eeconfig.h"
-#if !defined(K8_BT_RAM_EEPROM) || !defined(EEPROM_CUSTOM)
+#if !defined(EEPROM_CUSTOM)
 #    error "RAM EEPROM is restricted to the explicit B1_RAM build"
 #endif
 #define K8_RAM_EEPROM_SIZE 64u

@@ -13,11 +13,7 @@ bool bt_state_slot(bt_state_t *s, uint8_t slot, bool down, uint32_t now) {
     if (!down) { if (s->held == slot) { s->held = 0; s->retries = 0; } return true; }
     if (!bt_state_command(s, (bt_command_t)(BT_CMD_SLOT1 + slot - 1))) return false;
     s->slot = slot; s->held = slot; s->retries =
-#ifdef K8_BT_FUNCTIONAL
         1; /* one pairing request per explicit hold, no automatic RF retry */
-#else
-        3;
-#endif
     s->hold_since = now; s->retry_since = now;
     s->radio = BT_RADIO_UNKNOWN;
     return true;

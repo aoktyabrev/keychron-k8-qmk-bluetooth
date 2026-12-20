@@ -13,11 +13,7 @@ uint8_t bt_spi_phase(void);
 uint8_t bt_spi_pins(void);
 void bt_spi_registers(uint32_t out[6]);
 extern const bt_hw_ops_t bt_spi_ops;
-#ifdef K8_PROFILE_STORAGE
 bool bt_spi_storage_idle(void); /* caller holds the existing foreground lock */
 void bt_spi_storage_defer_recovery(void);
-#endif
 
-#ifdef K8_BT_DIAGNOSTICS_V2
 void bt_spi_clear_stats(void);
-#endif

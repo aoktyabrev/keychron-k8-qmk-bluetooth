@@ -15,10 +15,8 @@ static uint16_t held[21];
 static uint8_t combo_keys, combo_kind, own_mods, battery_code;
 static bool combo_fired, win_media, mac_fkeys, effect_locked, battery_waiting, lamp_consumed;
 static uint32_t combo_at, battery_at;
-#ifdef K8_PROFILE_STORAGE
 bool k8_factory_effect_locked(void) { return effect_locked; }
 void k8_factory_set_effect_locked(bool locked) { effect_locked=locked; }
-#endif
 
 static bool fn_down(void) { return (layer_state & (1u << 1)) != 0; }
 static uint8_t combo_bit(uint16_t key) {

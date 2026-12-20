@@ -30,26 +30,15 @@ void mock_spi_write(unsigned r,uint32_t v) {
 }
 void bt_debug_frame(bool tx,const bt_frame_t *f){(void)tx;(void)f;}
 void bt_debug_event(uint8_t c,uint8_t v){(void)c;(void)v;}
-#if K8_BLUETOOTH_STAGE >= 2
 void Vector58(void);
 static void receive(uint8_t b){fifo[n++]=b;Vector58();assert(!locks);}
-#endif
 int main(void) {
     mock_gpio0.MODE=0xA5A5;mock_gpio0.CFG=0xA5A5A5A5;mock_gpio0.DATA=0x22;
     uint32_t mode=mock_gpio0.MODE,cfg=mock_gpio0.CFG;
     bt_spi_init(0);bt_spi_task(1);assert(!locks);
-#if K8_BLUETOOTH_STAGE == 1
-    bt_spi_reinit(2);bt_spi_off();assert(!writes && !irq_enabled && !mock_sys.AHBCLKEN);
-    assert(mock_gpio0.MODE==mode && mock_gpio0.CFG==cfg);
-    puts("Stage A: no SPI/clock/NVIC/GPIO configuration writes");
-#else
     assert((mock_gpio0.MODE&~0x3Fu)==(mode&~0x3Fu));assert((mock_gpio0.CFG&~0xFFFu)==(cfg&~0xFFFu));
     assert((mock_gpio0.MODE&0x3F)==1);assert(!(mock_gpio0.CFG&0xFFF));assert(irq_enabled);
     assert(regs[R_CTRL1]==0 && regs[R_CLKDIV]==2 && regs[R_IE]==5);
-# if K8_BLUETOOTH_STAGE == 2
-    assert(regs[R_CTRL0]==0x70D);assert(!word_count);
-    bt_frame_t f;bt_encode_command(&f,BT_CMD_BATTERY);assert(!bt_spi_ops.start(&f));
-# else
     assert(regs[R_CTRL0]==0x709);
     mock_gpio0.DATA=0x20;bt_frame_t f;bt_encode_command(&f,BT_CMD_BATTERY);
     assert(bt_spi_ops.start(&f));bt_spi_task(2);assert(word_count==1 && words[0]==0xA6);
@@ -63,7 +52,6 @@ int main(void) {
     assert(bt_spi_ops.start(&f));bt_spi_task(4);fifo[n++]=0;fifo[n++]=0;Vector58();
     assert(bt_spi_ops.poll()==BT_HW_FAULT); /* underflow risk detected */
     bt_spi_reinit(5);bt_spi_task(5);
-# endif
     mock_gpio0.DATA=0x22;receive(0xB1);receive(7);
     uint16_t entry;assert(bt_spi_take(&entry) && entry==0x1B1);assert(bt_spi_take(&entry) && entry==7);
     assert(!bt_spi_take(&entry));
@@ -74,6 +62,5 @@ int main(void) {
     stuck=true;bt_spi_reinit(20);bt_spi_task(24);bt_spi_task(25);
     bt_spi_stats(&s2);assert(s2.reset_timeouts==1 && bt_spi_ops.poll()==BT_HW_FAULT);
     puts("SPI fixtures: slave setup, FIFO, bounded IRQ, direction, overflow and reset deadline passed");
-#endif
     return 0;
 }

@@ -3,18 +3,6 @@
 #include "bt_metrics.h"
 #include "bt_spi_sn32.h"
 #include "bt_hal.h"
-#ifdef K8_BT_RGB_TX_LOAD
-#include "bt_rgb_load.h"
-#endif
-#ifdef K8_BT_C1
-#include "bt_c1.h"
-static bool transmitting;
-uint16_t bt_c1_test_stamp(void){static uint16_t t;return ++t;}
-#endif
-#ifdef K8_BT_C3
-uint32_t bt_stack_probe_sweeps(void){return 1;}
-uint16_t bt_stack_probe_unused(uint8_t bank){return bank?1024:512;}
-#endif
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -43,9 +31,6 @@ uint32_t mock_spi_read(unsigned r){
 void mock_spi_write(unsigned r,uint32_t v){regs[r]=v;}
 static void spi_preempt(void){
  assert(in_isr);mock_gpio0.DATA=0x22;
-#ifdef K8_BT_C1
- if(transmitting){mock_gpio0.DATA=0x20;for(unsigned i=0;i<3;++i){rx_byte=0;rx_pending=true;Vector58();assert(!rx_pending);}return;}
-#endif
  const uint8_t frame[]={0xB6,0x51,0x78};
  for(unsigned i=0;i<3;++i){rx_byte=frame[i];rx_pending=true;Vector58();assert(!rx_pending);}
 }
@@ -90,29 +75,5 @@ int main(void){
  for(unsigned i=0;i<18;++i){rgb_callback(&PWMD1);in_isr=false;drain();in_isr=true;}
  in_isr=false;bt_spi_stats_t stats;bt_spi_stats(&stats);assert(stats.irq==216 && stats.rx_bytes==216 && !stats.fifo_errors && !stats.ring_overflow);
  assert(!PWMD1.enabled); /* software RGB-off keeps scan callback alive */
-#ifdef K8_BT_C1
- mock_gpio0.DATA=0x20;mock_gpio3.DATA=0x30;
- bt_spi_c1_task(10000,true);bt_spi_c1_task(10300,true);
- assert(bt_spi_c1_request(10301,true,true,
-#ifdef K8_BT_C3B_RGB_TX_ENABLED
- false
-#else
- true
-#endif
- ));
-#ifdef K8_BT_RGB_TX_LOAD
- bt_load_start(10301,1,true);
- for(unsigned i=0;i<87;++i)led_state[i]=(RGB){255,127,63};
-#endif
- bt_spi_task(10301);
- transmitting=true;in_isr=true;rgb_callback(&PWMD1);in_isr=false;transmitting=false;
- bt_c1_diag_t d;bt_spi_c1_diag(&d);assert(d.status==C1_COMPLETE && d.queued==3 && d.clocked==3);
- assert(regs[R_CTRL0]==0x70D);bt_spi_c1_task(10302,true);
-#ifdef K8_BT_RGB_TX_LOAD
- uint32_t load[5];bt_load_page(0,load);assert(load[2]&LOAD_TX);assert(load[3]==3);
- bt_load_task(11302,1,true,true,true);bt_load_page(1,load);assert(load[0]==1); /* callback completed after TX */
-#endif
- bt_spi_stats(&stats);assert(stats.irq==219 && !stats.fifo_errors && !unexpected_locks);
-#endif
  puts("RGB coexist: actual callback uses I-only PWM, no RTOS locks, all key rows scanned, sparse NO_LED safe, RGB-off dark passed");
 }

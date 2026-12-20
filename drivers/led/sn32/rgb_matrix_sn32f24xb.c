@@ -1,9 +1,6 @@
 #include "rgb_matrix.h"
 #include "sn32f24xb.h"
-#ifdef K8_BT_RGB_TX_LOAD
-#include "bt_rgb_load.h"
-#endif
-#ifdef K8_BT_DIAGNOSTICS_V2
+#ifdef K8_BLUETOOTH_ENABLE
 #include "bt_metrics.h"
 #endif
 
@@ -288,7 +285,7 @@ void shared_matrix_rgb_enable(void) {
 void shared_matrix_rgb_disable_pwm(void) {
     // Disable PWM outputs on column pins
     for(uint8_t y = 0; y < LED_MATRIX_COLS; y++) {
-#ifdef K8_BT_RGB_RX_COEXIST
+#ifdef K8_BLUETOOTH_ENABLE
         /* RGB ISR exclusively owns PWM state after init; SPI IRQ touches no PWM. */
         pwmDisableChannelI(&PWMD1,chan_col_order[y]);
 #else
@@ -335,14 +332,11 @@ void update_pwm_channels(PWMDriver *pwmp) {
     }
 }
 void rgb_callback(PWMDriver *pwmp) {
-#ifdef K8_BT_RGB_TX_LOAD
-    bt_load_rgb_begin();
-#endif
-#ifdef K8_BT_DIAGNOSTICS_V2
+#ifdef K8_BLUETOOTH_ENABLE
     uint16_t callback_start = bt_metrics_rgb_stamp();
 #endif
     // Disable the interrupt
-#ifdef K8_BT_RGB_RX_COEXIST
+#ifdef K8_BLUETOOTH_ENABLE
     pwmDisablePeriodicNotificationI(pwmp);
 #else
     pwmDisablePeriodicNotification(pwmp);
@@ -353,13 +347,13 @@ void rgb_callback(PWMDriver *pwmp) {
     // Advance to the next key matrix row
     if(current_row % LED_MATRIX_ROW_CHANNELS == 2) row_idx++;
     if(row_idx >= LED_MATRIX_ROWS) row_idx = 0;
-#ifndef K8_BT_RGB_RX_COEXIST
+#ifndef K8_BLUETOOTH_ENABLE
     chSysLockFromISR();
 #endif
     // Disable LED output before scanning the key matrix
     shared_matrix_rgb_disable_leds();
     shared_matrix_rgb_disable_pwm();
-#ifdef K8_BT_DIAGNOSTICS_V2
+#ifdef K8_BLUETOOTH_ENABLE
     /* Existing non-I pwmDisableChannel has already called osalSysUnlock.
      * Observe, do not change the legacy nesting behavior in diagnostics. */
     bt_metrics_rgb_mask_observed(__get_PRIMASK() == 0);
@@ -368,29 +362,23 @@ void rgb_callback(PWMDriver *pwmp) {
         // Scan the key matrix row
         matrix_scan_keys(raw_matrix, row_idx);
     #endif
-#if defined(K8_BT_RGB_RX_COEXIST) && !defined(K8_BT_FUNCTIONAL_RGB)
-    enable_pwm = false;
-#endif
     /* Functional RGB retains FIX3B.1's enable latch: a next-row NO_LED must
      * not suppress the current in-flight green plane. Zero duty handles holes. */
     update_pwm_channels(pwmp);
     if(enable_pwm) writePinHigh(led_row_pins[current_row]);
-#ifndef K8_BT_RGB_RX_COEXIST
+#ifndef K8_BLUETOOTH_ENABLE
     chSysUnlockFromISR();
 #endif
     // Advance the timer to just before the wrap-around, that will start a new PWM cycle
     pwm_lld_change_counter(pwmp, 0xFFFF);
     // Enable the interrupt
-#ifdef K8_BT_RGB_RX_COEXIST
+#ifdef K8_BLUETOOTH_ENABLE
     pwmEnablePeriodicNotificationI(pwmp);
 #else
     pwmEnablePeriodicNotification(pwmp);
 #endif
-#ifdef K8_BT_DIAGNOSTICS_V2
+#ifdef K8_BLUETOOTH_ENABLE
     bt_metrics_rgb_record(callback_start, bt_metrics_rgb_stamp());
-#endif
-#ifdef K8_BT_RGB_TX_LOAD
-    bt_load_rgb_end(enable_pwm);
 #endif
 }
 
@@ -399,11 +387,6 @@ void SN32F24xB_init(void) {
         setPinOutput(led_row_pins[x]);
         writePinLow(led_row_pins[x]);
     }
-#ifdef K8_BT_RGB_ISOLATION
-    /* B1: keep confirmed LED rows inactive; no PWM mux, timer or IRQ setup.
-     * matrix_sn32f24xx.c scans the key matrix in foreground instead. */
-    return;
-#endif
     // Determine which PWM channels we need to control
     rgb_ch_ctrl(&pwmcfg);
     pwmStart(&PWMD1, &pwmcfg);

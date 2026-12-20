@@ -177,9 +177,6 @@ static const uint8_t openrgb_rgb_matrix_effects_indexes[] = {
 #    endif
 #endif
 };
-#ifdef K8_BT_RGB_TX_LOAD
-#include "bt_rgb_load.h"
-#endif
 static uint8_t raw_hid_buffer[RAW_EPSIZE];
 
 _Static_assert(RAW_EPSIZE >= 8, "OpenRGB responses require at least 8 bytes");
@@ -426,9 +423,6 @@ void openrgb_direct_mode_set_single_led(uint8_t *data) {
     g_openrgb_direct_mode_colors[led].g = g;
     g_openrgb_direct_mode_colors[led].b = b;
 #endif
-#ifdef K8_BT_RGB_TX_LOAD
-    bt_load_openrgb_update(1);
-#endif
 
     raw_hid_buffer[RAW_EPSIZE - 2] = OPENRGB_SUCCESS;
 }
@@ -460,7 +454,4 @@ void openrgb_direct_mode_set_leds(uint8_t *data) {
         g_openrgb_direct_mode_colors[color_idx].b = data[data_idx + 5];
 #endif
     }
-#ifdef K8_BT_RGB_TX_LOAD
-    if(number_leds)bt_load_openrgb_update(number_leds);
-#endif
 }

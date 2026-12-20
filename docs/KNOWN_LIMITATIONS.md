@@ -1,8 +1,8 @@
 # Known limitations
 
-Owner hardware acceptance covers beta.2 (Stage A 7/7, Stage B 6/6) and earlier
-alphas on one keyboard. Beta.3 changes are covered by host tests and CI only
-until the owner's hardware check is recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+Owner hardware acceptance covers beta.3 (5/5), beta.2 (Stage A 7/7, Stage B 6/6)
+and earlier alphas on one keyboard; see [PROJECT_STATUS.md](PROJECT_STATUS.md).
+It is a functional check, not an RF, current-draw or endurance measurement.
 
 ## Hardware scope
 

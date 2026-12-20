@@ -3,9 +3,9 @@
 QMK, native Bluetooth, OpenRGB per-key lighting and four persistent RGB profiles
 for the **original Keychron K8 J3 RGB Hot-Swap ANSI, SN32F248BF**.
 
-**Status: pre-release.** This image was built and tested on the host (24 test
-groups under ASan/UBSan, ELF/BIN validation, CI). The owner's hardware check on
-the keyboard is pending. Beta.2 remains the hardware-accepted rollback target.
+**Status: hardware accepted (pre-release).** Host tests (24 groups under
+ASan/UBSan), ELF/BIN validation and CI passed, and the owner's five-point check
+of this BIN on the keyboard passed on 2026-12-20. Beta.2 is the rollback target.
 
 ## What changes for you
 

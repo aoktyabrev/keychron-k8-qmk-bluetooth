@@ -6,8 +6,8 @@ without OpenRGB. Use the keyboard over USB or Bluetooth, including RGB on batter
 
 | Release | Status | Firmware SHA256 |
 |---|---|---|
-| [v1.0.0-beta.3](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.3) | Pre-release, hardware check pending | listed in the release's `SHA256SUMS` |
-| [v1.0.0-beta.2](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.2) | Hardware accepted; rollback target | `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454` |
+| [v1.0.0-beta.3](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.3) | Hardware accepted 5/5; current | `9c27d76e0c05bb03b7d75bffa07752202c9470dc7563d5809756e13842ecc163` |
+| [v1.0.0-beta.2](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.2) | Hardware accepted; previous line, rollback target | `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454` |
 
 Beta.3 adds USB sleep/wake, automatic recovery of a failed Bluetooth slot/OS
 command, a profile-area reset chord and more tolerant profile mounting. See the

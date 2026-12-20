@@ -2,12 +2,10 @@
 
 ## Current state
 
-- **Beta.2** is published and hardware accepted; it is the rollback target.
-- **Beta.3** is a pre-release: USB sleep/wake, bounded Bluetooth control-command
+- **Beta.3** is published and hardware accepted (5/5): USB sleep/wake, bounded Bluetooth control-command
   recovery, profile-area erase chord, tolerant profile mount, removal of
-  experimental build stages and a unified host test runner. It becomes the
-  accepted line after the owner's hardware check
-  (see [PROJECT_STATUS.md](PROJECT_STATUS.md)).
+  experimental build stages and a unified host test runner.
+- **Beta.2** is hardware accepted and kept as the rollback target.
 
 ## Next
 

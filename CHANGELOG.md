@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0-beta.3 — pre-release, owner hardware check pending
+## v1.0.0-beta.3 — published 2026-12-20, hardware accepted
 
 Firmware:
 

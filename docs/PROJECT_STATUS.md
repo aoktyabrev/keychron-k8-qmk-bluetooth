@@ -6,8 +6,8 @@ Last updated: 2026-12-20.
 
 | Version | Date | Firmware SHA256 | Hardware acceptance | Role |
 |---|---|---|---|---|
-| v1.0.0-beta.3 | 2026-12-20 | in the release `SHA256SUMS` | **pending** | current pre-release |
-| v1.0.0-beta.2 | 2026-12-19 | `9416159c…fcea454` | Stage A 7/7, Stage B 6/6 | rollback target |
+| v1.0.0-beta.3 | 2026-12-20 | `9c27d76e…ecc163` | 5/5 (2026-12-20) | current |
+| v1.0.0-beta.2 | 2026-12-19 | `9416159c…fcea454` | Stage A 7/7, Stage B 6/6 | previous line, rollback target |
 | v1.0.0-beta.1 | 2026-12-15 | `28db0a59…bb511d0` | v0.7.1-alpha 12/12 + 4 profile cycles | historical |
 
 Acceptance means the owner's functional check on the one supported keyboard
@@ -17,18 +17,18 @@ gets a new version.
 
 ## Beta.3 hardware check
 
-Record the result here when done:
+Owner check of the published beta.3 BIN on 2026-12-20, all passed:
 
 | # | Check | Result |
 |---|---|---|
-| 1 | Typing on Cable and on each Bluetooth slot; Fn+1/2/3 switching | pending |
-| 2 | Windows/Mac switch on Bluetooth: modifiers change once, typing continues | pending |
-| 3 | Cable: computer sleep turns the lighting off; a key press wakes the computer | pending |
-| 4 | Profile load/save (Fn+4…7, Fn+Shift+4…7); restore after power cycle | pending |
-| 5 | Fn+Shift+Esc 3 s on Cable: green; nothing loads after power cycle; save again restores | pending |
+| 1 | Typing on Cable and on each Bluetooth slot; Fn+1/2/3 switching | pass |
+| 2 | Windows/Mac switch on Bluetooth: modifiers change once, typing continues | pass |
+| 3 | Cable: computer sleep turns the lighting off; a key press wakes the computer | pass |
+| 4 | Profile load/save (Fn+4…7, Fn+Shift+4…7); restore after power cycle | pass |
+| 5 | Fn+Shift+Esc 3 s on Cable: green; nothing loads after power cycle; save again restores | pass |
 
-If any check fails, flash beta.2 and record the failure; do not patch the
-released beta.3 image.
+If a regression appears later, flash beta.2, record it here and fix it in a new
+version; the released beta.3 image is never patched.
 
 ## Engineering state
 
@@ -45,7 +45,6 @@ released beta.3 image.
 
 | Item | Status |
 |---|---|
-| Beta.3 hardware check | pending owner |
 | Desktop utility (profile editor, layout indicator) | separate project; design by owner |
 | MCU deep sleep on battery | not started; needs current measurements |
 | `B6 51 79` event meaning | unconfirmed; conservative handling kept |

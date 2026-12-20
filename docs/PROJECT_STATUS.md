@@ -45,7 +45,7 @@ version; the released beta.3 image is never patched.
 
 | Item | Status |
 |---|---|
-| Desktop utility (profile editor, layout indicator) | [K8 Lighting](https://github.com/aoktyabrev/k8-lighting) v0.7.0 pre-release (Windows); accepted by owner on hardware |
+| Desktop utility (profile editor, layout indicator) | [K8 Lighting](https://github.com/aoktyabrev/k8-lighting) v0.8.0 pre-release (Windows, English by default); accepted by owner on hardware |
 | MCU deep sleep on battery | not started; needs current measurements |
 | `B6 51 79` event meaning | unconfirmed; conservative handling kept |
 | Flash brown-out / endurance qualification | not done |

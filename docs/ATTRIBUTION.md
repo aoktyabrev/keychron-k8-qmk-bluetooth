@@ -81,7 +81,7 @@ lineage. Beta.2 deliberately adapts two reviewed Goya approaches:
 
 - HID admission after DISCONNECTED follows its [ITON send policy](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/drivers/bluetooth/iton_bt.c#L259-L330),
   retaining this fork's stricter local startup, slot, control and release barriers.
-  The asynchronous SPI driver is not replaced. See [Stage B](BETA2_STAGE_B.md).
+  The asynchronous SPI driver is not replaced. See [Stage B](history/BETA2_STAGE_B.md).
 - A shared local/CI build entry point, ELF debug-symbol rejection and checksums
   follow its [release script](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/keyboards/keychron/k8/release/build_all.sh)
   and [workflow](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/.github/workflows/k8-ci.yml).

@@ -1,51 +1,53 @@
-# Testing and acceptance scope
-
-## Accepted payloads
-
-Beta.1 contains the unchanged owner-accepted v0.7.1-alpha image: 12/12 functional
-checks, corrected indicators/brightness controls and four explicit profile saves
-followed by full-power-off restoration. An earlier save refusal did not reproduce
-following reflashing; its cause remains unknown.
-
-The intended beta.2 payload is the original Stage B BIN, SHA256
-`9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
-The owner reported Stage A 7/7 and Stage B 6/6 PASS. These are functional owner
-checks on one device, not instrumental RF/brownout/endurance measurements.
-Stage C adds build/documentation validation and requests no further hardware tests.
+# Testing and acceptance
 
 ## Automated checks
 
 After setting up [BUILD.md](BUILD.md):
 
 ```bash
-python tests/k8_bluetooth/run_reliability.py
-python tests/k8_bluetooth/run_production_security.py
-python tests/public/run_tests.py
-python util/build_k8_production.py
+python tests/k8/run_tests.py                     # all host tests
+python tests/k8/run_tests.py --list              # test group names
+python tests/k8/run_tests.py -k bt-reliability   # one group (substring match)
+python util/build_k8_production.py               # production image + validation
+python util/build_k8_production.py --diagnostic  # diagnostic image + validation
 ```
 
-These are the same entry points used by CI. Host C tests require GCC with
-ASan/UBSan on Linux. They do not open a USB device or write physical Flash.
-The recovery runner covers fourteen targeted adapter/transport cases plus
-existing codec/queue/state and actual-SPI/factory adapter regressions. Its
-optional `--baseline 2b96e9c1695f82eb914b3593e7af2c7eca6b781f` reproduces four
-expected Stage A failures; normal CI need not repeat that historical comparison.
-Security tests retain both disabled callbacks and optional diagnostic wire coverage.
-The public runner covers selected storage/scheme regressions.
+CI runs exactly these. Host tests compile the real firmware C modules with GCC,
+`-Wall -Wextra -Werror` and ASan/UBSan, against small hardware stubs. They never
+open a USB device or touch physical Flash.
 
-The build wrapper independently validates the ELF/BIN, public USB ABI, absence of
-sensitive diagnostic symbols, PG admission, layout, stack reservations and SRAM
-budget. It writes fresh artifacts and checksums without replacing accepted images.
-A build of a new commit is not automatically hardware accepted or a release payload.
+| Group | Real code under test |
+|---|---|
+| `bt-core` | Bluetooth codec, queue/wrap/timeouts, routes, pairing hold, switch debounce |
+| `bt-reliability`, `-debug` | QMK adapter: recovery, release barriers, slot/OS faults and re-send, Cable, USB suspend/wake (17 scenarios) |
+| `bt-functional-spi`, `bt-functional`, `-debug` | SPI slave FIFO model and the full adapter: startup, pairing, HID bytes, OS mapping, absent module |
+| `rgb-coexist` | SN32 RGB/matrix PWM driver with the real ANSI LED map, interleaved with SPI |
+| `openrgb` | OpenRGB `0x0D` packet validation, golden replies, short/oversized packets |
+| `factory-keys`, `runtime-feedback` | Fn row, OS modifiers, latched releases, indicators, idle blanking |
+| `profile-*`, `stock-pg`, `office-save` | Codecs, sealed copy-on-write journal (power-cut prefixes, wrap, equal generations, dangling metadata, erase), session interlocks, UI chords |
+| `bt-*` (others) | Stack probe, RAM EEPROM, boot RGB, metrics, RX capture, diagnostic wire format |
+| `schemes` | Scheme JSON, plans, report framing, Direct mode index = firmware |
 
-The CI workflow has been syntax/configuration-checked locally with actionlint.
-Only a real remote GitHub Actions run establishes CI success; none is claimed
-by local validation. The workflow does not publish a release or create tags.
+The build wrapper validates the ELF/BIN: USB descriptors, absence of diagnostic
+and removed experimental symbols in production, no erase/unqualified Flash API,
+memory layout, stack reservations and the SRAM floor, BIN/ELF correspondence.
+It fails on any compiler warning.
+
+## Hardware acceptance
+
+Hardware acceptance is the owner's functional check on the one supported
+keyboard, recorded per release in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+It is not an instrumental RF, brown-out or endurance measurement.
+
+| Release | Result |
+|---|---|
+| v0.7.1-alpha / beta.1 | 12/12 + four profile save/restore cycles |
+| beta.2 | Stage A 7/7, Stage B 6/6 |
+| beta.3 | Pending: five checks listed in the release notes |
 
 ## Evidence limits
 
-RGB readback checks the software colour buffer, not physical PWM waveforms.
-Scripted SPI completions/faults are not a Cypress RF model. A host API write is
-not proof of a device update, a file hash is not a Flash readout, and COW model
-recovery is not hardware brownout/endurance qualification. macOS-specific
-shortcuts remain untested on the target OS; see [limitations](KNOWN_LIMITATIONS.md).
+RGB read-back checks the software colour buffer, not PWM. Scripted SPI
+completions are not a Cypress RF model. The modelled Flash in journal tests
+reproduces program prefixes, not silicon brown-out. macOS shortcuts are untested
+on macOS. See [limitations](KNOWN_LIMITATIONS.md).

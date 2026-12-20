@@ -2,6 +2,11 @@
 <!-- Copyright 2026 Artem Oktyabrev -->
 # Beta.2 Stage A: production security
 
+> Historical record of the beta.2 work. The staged make flags and test
+> runners named below were removed in beta.3; see [BUILD](../BUILD.md) and
+> [TESTING](../TESTING.md) for the current commands.
+
+
 This candidate separates the functional RGB firmware from optional Bluetooth
 Feature diagnostics. It does not change transport/recovery policy, RGB, keymaps,
 OpenRGB, USB identities, profile format, write algorithms or write admission.
@@ -18,7 +23,7 @@ Do not define `K8_BLUETOOTH_DEBUG=0` in C: the guards test macro presence.
 
 ## Production command
 
-Use the pinned dependencies and toolchain in [BUILD.md](BUILD.md), then:
+Use the pinned dependencies and toolchain in [BUILD.md](../BUILD.md), then:
 
 ```bash
 source .venv/bin/activate

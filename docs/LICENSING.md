@@ -64,10 +64,17 @@ be newer than the firmware source commit. The release commit and dependency
 revisions are recorded in the packaged `BUILD_INFO.json` and `SOURCE_PACKAGE.json`.
 No private Git database is needed to obtain the included source files.
 
-The intended beta.2 BIN remains the original hardware-accepted Stage B file.
-Builds of later tooling/documentation commits can differ in generated version
-metadata; no universal byte-identical rebuild is claimed. Diagnostic ELF files,
-private local paths and internal development records are not release assets.
+Beta.2 shipped the original hardware-accepted Stage B BIN without rebuilding.
+From beta.3 the release BIN is built from the tagged release commit by
+`util/build_k8_production.py`, and the corresponding-source archive is made from
+that same commit by `util/package_k8_release.py`. Byte-identical rebuilds are not
+claimed. Diagnostic ELF files, private local paths and internal development
+records are not release assets.
+
+`PROJECT_FILE_INVENTORY.json` records the files and hashes reviewed for the
+2026-12-15 grant. Later revisions of those files, and later owner-authored files
+with an SPDX header or `.license` sidecar, carry the same GPL-2.0-or-later terms;
+files removed since then are no longer distributed.
 
 ## Factory firmware research
 

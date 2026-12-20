@@ -16,6 +16,7 @@ Mac-specific commands have not been tested on their target OS by this project.
 | Scroll Lock | Fn+assistant key |
 | Load profile 1–4 | Fn+4 / Fn+5 / Fn+6 / Fn+7 |
 | Save profile 1–4 | Fn+Shift+4 / 5 / 6 / 7, then release **all** keys; Cable/USB only |
+| Erase all four profiles | Hold Fn+Shift+Esc for 3 seconds, then release **all** keys; Cable/USB only |
 | Next RGB effect | Dedicated light key, on release, when unlocked |
 | RGB on/off | Fn+light key, on release |
 | Brightness down/up | Fn+Down/Up or Fn+F5/F6 (Windows Fn media row) |
@@ -31,6 +32,14 @@ RGB profiles. The effect lock does not prevent OpenRGB from controlling colours.
 Normal profile success is a short green overlay; refusal is red. A Bluetooth
 load is temporary and uses its existing blue indication. At zero brightness or
 with RGB off, indications need not be visible.
+
+Erasing invalidates every stored profile and the remembered active slot; the
+colours currently shown stay until you change them. Releasing Esc before
+3 seconds, a pending profile action or Bluetooth mode refuses it (red). Plain
+Esc and Fn+Esc are unaffected.
+
+Reports are boot-protocol **6-key rollover** on USB and Bluetooth (NKRO is
+disabled because the Bluetooth module accepts only 6-key reports).
 
 ## Function row
 
@@ -56,6 +65,7 @@ factory-style F5/F6 preference. Fn+Up/Down remains the alternative brightness co
 Windows bottom modifiers use Ctrl/Win/Alt; Mac uses Ctrl/Option/Command and
 the corresponding right-side swaps. The assistant key uses Win+C in Windows;
 Mac uses Command+C after the OS modifier mapping. Mac screenshot uses Command+Shift+4.
-There is no added factory-reset, arbitrary SPI command or firmware-flashing shortcut.
+There is no keyboard factory-reset, Bluetooth-module reset, arbitrary SPI command
+or bootloader shortcut; the only erase shortcut is the profile-area erase above.
 The exact keymap and latched release handling are in
 `keyboards/keychron/k8/keymaps/custom/factory_keys.c` and `keymap.c`.

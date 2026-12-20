@@ -1,89 +1,69 @@
-# Keychron K8 v1.0.0-beta.2
+# Keychron K8 v1.0.0-beta.3
 
 QMK, native Bluetooth, OpenRGB per-key lighting and four persistent RGB profiles
-for the **original Keychron K8 J3 RGB Hot-Swap ANSI, SN32F248BF**. This package
-uses the original hardware-accepted Stage B firmware, without rebuilding it.
-Publication is pending owner approval; remote GitHub Actions is pending.
+for the **original Keychron K8 J3 RGB Hot-Swap ANSI, SN32F248BF**.
 
-## Changes since beta.1
+**Status: pre-release.** This image was built and tested on the host (24 test
+groups under ASan/UBSan, ELF/BIN validation, CI). The owner's hardware check on
+the keyboard is pending. Beta.2 remains the hardware-accepted rollback target.
 
-- Removed the sensitive Bluetooth diagnostic USB Feature interface from
-  production. OpenRGB RAW HID remains available. Intentional diagnostic builds
-  remain separate; production no longer retains those diagnostic HID reports.
-- Improved recovery after local TX errors and timeouts. Transport results are
-  independent of radio observations and resettable/wrapping diagnostic counters.
-- Fresh HID transmission after DISCONNECTED is allowed through the local safety
-  barriers, rather than requiring a new CONNECTED event for every recovery.
-- Retained startup, slot-switching, physical-key release and critical slot/OS
-  command barriers. Neutral-report recovery is finite and does not repeatedly
-  refill the queue during a persistent fault. No speculative wake command or
-  automatic pairing/control replay was added.
-- Increased free application Flash from 1608 to 3736 bytes and SRAM reserve from
-  240 to 648 bytes compared with beta.1. MSP/PSP remain 1024/2048 bytes.
-- Added one production command, `python util/build_k8_production.py`, with pinned
-  dependency/toolchain checks, security/layout validation and SHA256 output.
-- Added a minimal read-only GitHub Actions workflow using the same wrapper and
-  existing host tests. Local workflow validation passed; no remote success is claimed.
-- Improved installation, recovery, controls, profile and build documentation.
+## What changes for you
 
-## Accepted firmware and evidence
+- **The keyboard sleeps with your computer.** On Cable, when the computer
+  sleeps the lighting turns off; pressing a key wakes the computer if it allows
+  keyboard wake (Windows: Device Manager → keyboard → Power Management). The
+  key you press to wake is not typed.
+- **Bluetooth recovers from a lost slot/OS command.** If switching hosts or the
+  Windows/Mac switch hits a transient Bluetooth error, the command is re-sent up
+  to three times instead of leaving typing blocked until you press the slot key again.
+- **A way out if profiles stop working.** Hold **Fn+Shift+Esc for 3 seconds** in
+  Cable mode, then release all keys: all four onboard profiles are erased (green
+  flash). Your current colours stay on screen; save them again with Fn+Shift+4–7.
+  Previously an unreadable profile area could only be cleared by a full reflash.
+- **Fewer reasons for the profile area to become unreadable.** Unusual but valid
+  record combinations now mount instead of disabling profiles.
 
-Firmware: `firmware/keychron-k8-v1.0.0-beta.2.bin`, 65,536 bytes.
+Nothing changes in key assignments, OpenRGB protocol `0x0D`, the USB descriptors
+or the profile format: profiles saved by beta.2 are read by beta.3 and vice versa.
+A full-image update can still erase them, so back up colours first.
 
-SHA256: `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
+## Under the hood
 
-Firmware source commit: `3ea63b66b988c6e1b26ce8abb9f9f8b63d34cfe8`.
-The final release source/documentation commit is recorded in `BUILD_INFO.json`.
+- Experimental build stages and their dead code were removed; the production
+  build is now simply `make keychron/k8/rgb/ansi:custom`.
+- Bluetooth diagnostics (metrics, RX capture, Feature report) are compiled only
+  into the separate diagnostic build.
+- All host tests run from one command, `python tests/k8/run_tests.py`; CI runs
+  them and builds both production and diagnostic images.
+- Free application Flash grew to 4556 bytes and spare SRAM to 768 bytes;
+  stack reservations are unchanged (1024/2048 bytes).
 
-- Stage A owner hardware acceptance: **7/7 PASS**.
-- Stage B owner hardware acceptance: **6/6 PASS**, including reconnect and host
-  sleep/resume followed by typing on the tested setup, slot/modifier handling
-  and Cable/Bluetooth transitions. These are owner-reported functional results,
-  not RF timing, first-key-delivery or electrical measurements.
-- Stage C local build/tooling, host regressions and workflow validation: **PASS**.
-- Stage D checks package/source completeness, provenance, licenses and hashes.
-  No new hardware qualification or firmware rebuild is performed in this stage.
+See the [changelog](CHANGELOG.md) for the full list.
 
-The accepted embedded QMK version is `v1.0.0-beta.1-2-g3ea63b`; it is not a beta.1
-payload. The Stage C verification build identifies `v1.0.0-beta.1-5-g1929d0` and
-has SHA256 `c2bb124282dfad695232f6ace62a4bf61eef187a04451a8a5869bf02ec105300`.
-Exactly **seven bytes differ**, all in that generated version string. Code/data
-and normalized compiler flags matched. The verification build is not distributed
-as this firmware. **Byte-identical reproducibility is not claimed.**
+## Package and verification
 
-## Install and recover
+- `firmware/keychron-k8-v1.0.0-beta.3.bin` — 65,536 bytes; SHA256 in `SHA256SUMS`
+  and `BUILD_INFO.json`.
+- `source/` — corresponding source with expanded pinned libraries.
+- `verify_package.py` — checks every file against `SHA256SUMS`, no hardware access.
 
-Download the release ZIP under Assets, not GitHub's automatic Source code ZIP.
-Extract it and run `py -3 .\verify_package.py` before installation. Read
-[installation](docs/INSTALLATION.md), [recovery](docs/RECOVERY.md) and
-[keyboard shortcuts](docs/KEYMAP.md). The separate corresponding-source archive
-is for building; it is not a flash image. No automatic flashing is provided.
+Run `py -3 .\verify_package.py` after extracting, then follow
+[installation](docs/INSTALLATION.md). Keep the beta.2 package for rollback; see
+[recovery](docs/RECOVERY.md).
 
-Back up personal colour schemes externally. A full update can erase profiles;
-there is no qualified profile-preserving updater. The original beta.1 release
-remains available for rollback. A beta.1 rollback also restores its older,
-debug-enabled configuration; it should not be mistaken for beta.2 production.
+## Hardware check requested from the owner
+
+1. Typing on Cable and on each Bluetooth slot; Fn+1/2/3 switching.
+2. Windows/Mac switch on Bluetooth: modifiers change once and typing continues.
+3. Computer sleep on Cable: lighting turns off; a key press wakes the computer.
+4. Load and save a profile (Fn+4…7, Fn+Shift+4…7); power cycle; profile restores.
+5. Fn+Shift+Esc held 3 s on Cable: green; after power cycle no profile loads;
+   save again and it restores.
 
 ## Limitations
 
-Only one specific original K8 RGB ANSI PCB has been tested. K8 Pro, Max, V2,
-ISO, Optical and other revisions are not qualified. Saving profiles requires
-Cable/USB; selection on Bluetooth is temporary. Flash brownout/endurance are
-unqualified. One historical post-update save refusal remains unexplained and
-was not reproduced after reflashing. MCU deep sleep and an exact battery
-percentage are not implemented/validated. macOS-specific commands were not
-tested on their target OS.
-
-UNKNOWN and the unresolved failure-like event `B6 51 79` remain conservative
-admission barriers. Failed critical slot/OS commands require a corresponding
-successful explicit command or normal route startup. Local completion is not a
-wire-level ACK; delivery to an unavailable host, every host's keyboard-driven
-wake and all possible transport faults are not guaranteed. See
-[known limitations](docs/KNOWN_LIMITATIONS.md) and [testing scope](docs/TESTING.md).
-
-The package includes the existing RGB scheme loader and unmodified Windows
-HIDAPI wheels with notices. No factory Keychron image, diagnostic firmware,
-debug ELF, private log or internal development instructions are included.
-Existing K8 projects and upstream code are credited in
-[acknowledgments](docs/ATTRIBUTION.md) and [license scope](docs/LICENSING.md).
-No first-implementation or global-uniqueness claim is made.
+Only one specific original K8 RGB ANSI PCB has been tested. Saving and erasing
+profiles require Cable/USB. Flash brown-out/endurance, MCU deep sleep, an exact
+battery percentage and macOS-specific commands are not qualified. The meaning
+of Bluetooth event `B6 51 79` remains unconfirmed and is handled conservatively.
+See [known limitations](docs/KNOWN_LIMITATIONS.md).

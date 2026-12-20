@@ -13,6 +13,10 @@ Fn+Up/Down apply universal brightness separately and preserve individual colours
 Changing hue is not a replacement for writing Direct colours. OpenRGB readback
 observes the software buffer, not physical PWM signals.
 
+OpenRGB's "save to device" stores the mode in QMK's settings, which this
+firmware keeps in RAM: it is lost at power-off. To keep colours, save an onboard
+profile with Fn+Shift+4–7 in Cable mode.
+
 ## Included schemes on Windows
 
 Use 64-bit CPython 3.10–3.14; the bundled offline wheels target standard CPython,

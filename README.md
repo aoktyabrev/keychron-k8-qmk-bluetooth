@@ -1,17 +1,17 @@
 # Keychron K8 QMK Bluetooth
 
-Give the **original Keychron K8 RGB** QMK controls, native Bluetooth, OpenRGB
-per-key lighting and **four onboard RGB profiles** that work without OpenRGB.
-Use the keyboard over USB or Bluetooth, including RGB on battery power.
+QMK firmware for the **original Keychron K8 RGB** (SN32F248BF) with native
+Bluetooth, OpenRGB per-key lighting and **four onboard RGB profiles** that work
+without OpenRGB. Use the keyboard over USB or Bluetooth, including RGB on battery.
 
-**[Firmware package — v1.0.0-beta.2](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.2)**
+| Release | Status | Firmware SHA256 |
+|---|---|---|
+| [v1.0.0-beta.3](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.3) | Pre-release, hardware check pending | listed in the release's `SHA256SUMS` |
+| [v1.0.0-beta.2](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.2) | Hardware accepted; rollback target | `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454` |
 
-The beta.2 package is prepared locally; publication and remote CI are pending.
-The link above becomes available after publication. The existing
-[beta.1 release](https://github.com/aoktyabrev/keychron-k8-qmk-bluetooth/releases/tag/v1.0.0-beta.1)
-remains unchanged. Beta.2 removes production Bluetooth diagnostics and improves
-recovery, with owner acceptance Stage A 7/7 and Stage B 6/6.
-See [release notes](RELEASE_NOTES.md).
+Beta.3 adds USB sleep/wake, automatic recovery of a failed Bluetooth slot/OS
+command, a profile-area reset chord and more tolerant profile mounting. See the
+[release notes](RELEASE_NOTES.md) and the current [project status](docs/PROJECT_STATUS.md).
 
 ## Supported hardware
 
@@ -24,33 +24,33 @@ Tested on **one original Keychron K8 J3 RGB Hot-Swap ANSI**:
 **Do not use this image for K8 Pro, K8 Max, K8 V2, ISO, Optical or an unverified
 PCB/MCU revision.** The product name alone does not identify compatible hardware.
 
-## Quick Start
+## Quick start
 
 1. **Check your board and recovery path.** Match the hardware above and read
-   [installation](docs/INSTALLATION.md) and [stock recovery](docs/RECOVERY.md).
-   Back up personal colour schemes externally; updating can erase profiles.
-2. **Download, verify and install manually.** Choose the firmware package under
-   the release page's **Assets**, extract it and run `py -3 .\verify_package.py`.
-   Follow the installation guide using its verified BIN and your board's
-   hardware bootloader procedure.
+   [installation](docs/INSTALLATION.md) and [recovery](docs/RECOVERY.md).
+   Back up personal colour schemes externally; a full update can erase profiles.
+2. **Download, verify and install manually.** Download the firmware package
+   from the release page's **Assets**, extract it and run `py -3 .\verify_package.py`.
+   Install its BIN through your board's hardware bootloader as described in the
+   installation guide.
 3. **Choose Cable or Bluetooth.** In Bluetooth, hold Fn+1, Fn+2 or Fn+3 for about
    three seconds to pair. For OpenRGB, use Cable mode and follow the
    [OpenRGB setup](docs/OPENRGB.md). Save colours to an onboard profile if desired.
 
 GitHub's automatic **Source code (zip/tar.gz)** downloads are source snapshots,
-not installable firmware packages, and do not expand submodules. A separately
-provided corresponding-source archive is also for building, not flashing.
-Never select a source archive as the firmware image.
+not firmware packages, and do not include submodules. The separate
+corresponding-source archive is for building. Never flash a source archive.
 
 ## Features
 
 - QMK USB keyboard and native Cypress Bluetooth with three host slots.
-- Individual colours for all 87 LEDs, RGB effects and hardware brightness controls.
+- Individual colours for all 87 LEDs, RGB effects and brightness controls.
 - OpenRGB Direct mode with universal brightness that preserves individual colours.
 - Four persistent profiles storing colours and RGB/sleep settings.
-- Windows/Android and Mac/iOS switch handling with factory-style Fn controls.
-- Selected-channel Bluetooth indicators and battery status classes.
-- RGB inactivity blanking and keypress wake; this is not MCU deep sleep.
+- Windows/Android and Mac/iOS switch with factory-style Fn controls.
+- Bluetooth channel and battery status indicators.
+- RGB idle blanking with keypress wake (not MCU deep sleep).
+- USB host sleep turns the lighting off; a key press wakes a host that allows it.
 
 ## Everyday shortcuts
 
@@ -64,6 +64,7 @@ Never select a source archive as the firmware image.
 | RGB speed | Fn+Minus/Equal |
 | Load onboard profile 1–4 | Fn+4 / Fn+5 / Fn+6 / Fn+7 |
 | Save onboard profile 1–4 | Fn+Shift+4 / 5 / 6 / 7, then release **all** keys; Cable only |
+| Erase all onboard profiles | Hold Fn+Shift+Esc for 3 seconds, then release all keys; Cable only |
 
 See the [complete keyboard shortcuts](docs/KEYMAP.md), including the function
 row, OS-specific controls, effect lock and idle-blanking toggle.
@@ -71,52 +72,44 @@ row, OS-specific controls, effect lock and idle-blanking toggle.
 ## RGB profiles
 
 Apply colours through OpenRGB or the included Office, Code Pro and Night Focus
-[scheme loader](docs/OPENRGB.md). Save explicitly in Cable with Fn+Shift+4–7.
-Profiles restore without OpenRGB after power removal. They also load over
-Bluetooth on battery; a Bluetooth profile choice is temporary.
-
-The loader changes RAM colours and verifies all 87 values. It never saves to
-Flash automatically. Suggested slots are Developer, Office, Code Pro and Night
-Focus; the names are conventions, not embedded palettes. See
+[scheme loader](docs/OPENRGB.md), then save explicitly in Cable with
+Fn+Shift+4–7. Profiles restore without OpenRGB after power removal and load over
+Bluetooth on battery; a Bluetooth profile choice is temporary. OpenRGB's own
+"save to device" does not persist anything on this keyboard. See
 [persistent profiles](docs/RGB_PROFILES.md).
 
 ## Guides and limitations
 
-- [Install](docs/INSTALLATION.md) · [Recover stock firmware](docs/RECOVERY.md)
+- [Install](docs/INSTALLATION.md) · [Recover](docs/RECOVERY.md) · [Keyboard shortcuts](docs/KEYMAP.md)
 - [Bluetooth](docs/BLUETOOTH.md) · [OpenRGB](docs/OPENRGB.md) · [Profiles](docs/RGB_PROFILES.md)
-- [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Testing scope](docs/TESTING.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Testing](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md)
 
-Saving requires Cable/USB. Full updates may erase profiles. Battery percentage,
-MCU deep sleep, Flash brownout/endurance and macOS-specific commands are not
-qualified. Hardware coverage is one keyboard. The beta.2 production SRAM reserve
-is 648 bytes beyond the reserved stacks. Read the full limitations before use.
-
-Beta.2 production excludes Bluetooth Feature diagnostics. Its recovery policy
-permits fresh HID after DISCONNECTED through local safety barriers; it does not
-promise keyboard-driven host wake or delivery to an unavailable host.
+Saving requires Cable/USB, and a full update may erase profiles. Battery
+percentage, MCU deep sleep, Flash brown-out/endurance and macOS-specific commands
+are not qualified. Reports are 6-key rollover. Hardware coverage is one keyboard.
+Read the full [limitations](docs/KNOWN_LIMITATIONS.md) before use.
 
 ## Build from source
 
-Set up the pinned dependencies in [BUILD.md](docs/BUILD.md), activate the build
-virtual environment, then run the same production command used by CI:
+Set up the pinned toolchain and libraries in [BUILD.md](docs/BUILD.md), activate
+the build virtual environment, then:
 
 ```bash
-python util/build_k8_production.py
+python tests/k8/run_tests.py          # host tests, ASan/UBSan, no hardware
+python util/build_k8_production.py    # production BIN + validation + SHA256SUMS
 ```
 
-The wrapper builds one supported ANSI configuration with DEBUG disabled, checks
-ELF/BIN security and memory layout, and writes fresh artifacts plus SHA256SUMS.
-It never flashes or replaces the accepted release image. CI artifacts are fresh
-software builds, not automatically hardware-qualified release payloads.
+The wrapper never flashes the keyboard. A fresh build is a software artifact; it
+is not hardware-accepted until tested on the keyboard.
 
 ## Credits and licenses
 
 Built on [QMK](https://github.com/qmk/qmk_firmware),
 [SonixQMK](https://github.com/SonixQMK/qmk_firmware), ChibiOS and inherited OpenRGB
-support. Existing original-K8 Bluetooth projects, including
+support. Other original-K8 Bluetooth projects, including
 [goyamamoto/KeychronK8-QMK](https://github.com/goyamamoto/KeychronK8-QMK), are
 credited in [acknowledgments](docs/ATTRIBUTION.md). This project does not claim to
-be the first K8 Bluetooth firmware or globally unique.
+be the first K8 Bluetooth firmware.
 
 Original copyright notices and licenses remain authoritative. See
 [license scope and corresponding source](docs/LICENSING.md),

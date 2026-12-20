@@ -2,6 +2,11 @@
 <!-- Copyright 2026 Artem Oktyabrev -->
 # Beta.2 Stage B: Bluetooth reliability
 
+> Historical record of the beta.2 work. The staged make flags and test
+> runners named below were removed in beta.3; see [BUILD](../BUILD.md) and
+> [TESTING](../TESTING.md) for the current commands.
+
+
 Baseline: Stage A commit `2b96e9c1695f82eb914b3593e7af2c7eca6b781f`,
 owner hardware acceptance 7/7, original production BIN SHA256
 `68a52c72950ea1bd40e0f838679221033b03e748f4478d0256a168620955d982`.

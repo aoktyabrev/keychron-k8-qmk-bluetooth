@@ -3,8 +3,6 @@
 ## Supported environment
 
 Build the original K8 RGB ANSI target on Ubuntu 24.04, native or under WSL2.
-The production configuration is the owner-accepted Stage B configuration; no
-firmware source or production compiler flags changed during Stage C.
 
 | Component | Supported/pinned version |
 |---|---|
@@ -37,7 +35,7 @@ sudo apt-get install --yes --no-install-recommends \
   binutils-arm-none-eabi=2.42-1ubuntu1+23 \
   libnewlib-arm-none-eabi=4.4.0.20231231-2 \
   libnewlib-dev=4.4.0.20231231-2 \
-  gcc make python3.12-venv libhidapi-hidraw0
+  gcc make python3.12-venv
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-sonix.lock
@@ -69,122 +67,99 @@ revision `efaf7fd202d59618e7400b45d48333cdd1f4158f`. The three local USB commits
 retain authorship and source contents; public contact metadata changes account
 for the revised commit IDs. See [PROVENANCE.json](PROVENANCE.json).
 
-## One production command
+## Build commands
 
 After activating `.venv`:
 
 ```bash
-python util/build_k8_production.py
+python tests/k8/run_tests.py                     # host tests (needs host GCC with ASan/UBSan)
+python util/build_k8_production.py               # production
+python util/build_k8_production.py --diagnostic  # diagnostic, never a release image
+python util/build_k8_production.py --check       # prerequisites only
 ```
 
-Use `--check` to check prerequisites without compiling. Errors identify missing
-tools/packages, wrong library revisions or conflicting build environment flags.
-The wrapper and CI share the exact production Make settings:
-
-```text
-keychron/k8/rgb/ansi:custom OPENRGB_ENABLE=yes VIA_ENABLE=no
-K8_BLUETOOTH_ENABLE=yes K8_BLUETOOTH_STAGE=FUNCTIONAL_RGB_RAM
-K8_BLUETOOTH_DEBUG=no K8_BT_BOOT_RGB=static K8_FACTORY_KEYS_ENABLE=yes
-K8_STATUS_POWER_ENABLE=yes K8_PROFILE_STORAGE_ENABLE=yes OPT=s
-```
-
-`OPT=s` retains the existing protected `-O2` overrides for peripheral/RTOS and
-other critical objects. Stack reservations remain MSP 1024 / PSP 2048 bytes.
-The wrapper uses a fresh `.build/k8-production/<run>` directory and `COPY=true`
-to suppress legacy QMK's root-level BIN copies. This is a post-build copy option,
-not a compiler flag or firmware configuration change.
-
-Fresh artifacts are written to `dist/k8-production/<run>`:
-
-- `keychron-k8-production.bin` and `SHA256SUMS`.
-- `BUILD_INFO.json`: source revision, command, tools and generated version metadata.
-- `VALIDATION.json`: USB ABI, sensitive-symbol exclusion and memory/layout checks.
-
-The ELF and full build log remain in the reported `.build` directory. They are
-not uploaded by CI. Verify generated artifact checksums with `sha256sum -c
-SHA256SUMS` from that run's artifact directory. The wrapper never flashes hardware,
-changes Git refs, replaces an accepted image or publishes a release.
-
-## Production versus diagnostics
-
-Production omits the **C macro** `K8_BLUETOOTH_DEBUG`; setting it to zero with
-`-D` does not disable `#ifdef` code. OpenRGB RAW HID remains enabled while
-Bluetooth EP0 Feature diagnostics and retained diagnostic keyboard reports are
-excluded. A Bluetooth Feature monitor is intentionally unavailable on production.
-
-For intentional diagnostics only, use a separate Make invocation and output:
+The production configuration lives in
+[`keymaps/custom/rules.mk`](../keyboards/keychron/k8/keymaps/custom/rules.mk);
+no command-line flags are needed. The wrapper runs, in a fresh
+`.build/k8-production/<run>` directory:
 
 ```bash
-make keychron/k8/rgb/ansi:custom OPENRGB_ENABLE=yes VIA_ENABLE=no \
-  K8_BLUETOOTH_ENABLE=yes K8_BLUETOOTH_STAGE=FUNCTIONAL_RGB_RAM \
-  K8_BLUETOOTH_DEBUG=yes K8_BT_BOOT_RGB=static K8_FACTORY_KEYS_ENABLE=yes \
-  K8_STATUS_POWER_ENABLE=yes K8_PROFILE_STORAGE_ENABLE=yes OPT=s \
-  BUILD_DIR=.build/k8-diagnostic COPY=true -j4
+make keychron/k8/rgb/ansi:custom BUILD_DIR=<run> COPY=true -j4
 ```
 
-This diagnostic image exposes sensitive Feature telemetry and is not a production
-release. Validate it explicitly with `util/check_k8_production.py --diagnostic`,
-passing its `--elf` and `--bin` paths. The validator also supports an optional
-historical debug-enabled `--baseline-elf`; normal CI needs no private ELF.
+`COPY=true` only suppresses QMK's copies of the BIN into the repository root.
+The keymap forces `-Os` for the image (the board file defaults to `-O2`) while
+peripheral, RTOS and Flash-session objects keep their `-O2` code generation;
+`storage_critical_opt.h` fails the build if one of them is compiled for size.
 
-## Layout, budgets and accepted beta.2 payload
+Artifacts go to `dist/k8-production/<run>` (or `dist/k8-diagnostic/<run>`):
+
+- `keychron-k8-production.bin` and `SHA256SUMS`;
+- `BUILD_INFO.json`: commit, command, tools, dependency revisions, version header;
+- `VALIDATION.json`: USB ABI, symbol checks and memory/layout figures.
+
+The wrapper fails on any compiler warning and runs
+`util/check_k8_production.py`, which rejects diagnostic symbols in production,
+symbols of removed experimental stages, erase-capable Flash APIs, layout or
+stack changes, an SRAM reserve below 640 bytes and BIN/ELF mismatches. It never
+flashes hardware, changes Git refs or publishes a release.
+
+### Diagnostic build
+
+`K8_BLUETOOTH_DEBUG=yes` adds Bluetooth metrics, RX capture and a USB Feature
+report exposing Bluetooth telemetry (including the last keyboard report). Use it
+only for investigation:
+
+```bash
+make keychron/k8/rgb/ansi:custom K8_BLUETOOTH_DEBUG=yes BUILD_DIR=.build/k8-diagnostic COPY=true -j4
+```
+
+Production omits the C macro entirely; `-DK8_BLUETOOTH_DEBUG=0` would *enable*
+the `#ifdef` code, so never pass it by hand.
+
+## Memory map and budgets
 
 Linker script: [SN32F240B_profiles.ld](../keyboards/keychron/k8/ld/SN32F240B_profiles.ld).
 
 | Range | Purpose |
 |---|---|
 | `0x0000–0xEFFF` | Application and initialization payload |
-| `0xF000–0xF9FF` | Four-profile sealed COW store and selection journal |
-| `0xFA00–0xFFBF` | Reserved QMK EEPROM; the QMK backend is RAM-only |
+| `0xF000–0xF9FF` | Profile store: 6 sealed record positions + 4 metadata pages |
+| `0xFA00–0xFFBF` | Reserved QMK EEPROM range; the QMK backend is RAM-only |
 | `0xFFC0–0xFFFB` | Reserved service area |
-| `0xFFFC–0xFFFF` | Existing firmware service flag |
+| `0xFFFC–0xFFFF` | Existing firmware service flag (never modified) |
 
-The accepted Stage B ELF has application LMA end `0xE168`, 3736 bytes before
-profiles, data 1364 bytes, BSS 3104 bytes, MSP 1024 bytes, PSP 2048 bytes and
-648 bytes remaining SRAM. The BIN is 65,536 bytes including padding and flag.
-The validator enforces the accepted production SRAM floor and USB descriptors,
-rejects sensitive debug symbols and unqualified Flash APIs, and verifies BIN/ELF
-payload correspondence. Empty profile sections do not guarantee preservation
-by a full-BIN updater.
+Beta.3 production: application end `0xDE34` (4556 bytes before the
+profile store), data 1364 bytes, BSS 2984 bytes, MSP 1024, PSP 2048 and 768 bytes
+of spare SRAM. Exact figures for each build are in its `VALIDATION.json`.
+Empty profile sections do not guarantee preservation by a full-image updater.
 
-The prepared beta.2 release payload remains the original accepted Stage B file:
-
-- Source commit: `3ea63b66b988c6e1b26ce8abb9f9f8b63d34cfe8`.
-- BIN SHA256: `9416159cf31a4bca478083ed32ee15c2fbe6699b9a087ce8475c24355fcea454`.
-- Embedded version: `v1.0.0-beta.1-2-g3ea63b`.
-- Owner acceptance: Stage A 7/7 and Stage B 6/6; not instrumental RF measurements.
-
-The Stage C verification build at `1929d0ec94b4f9d4cb5958a943ab809e3198be41`
-has SHA256 `c2bb124282dfad695232f6ace62a4bf61eef187a04451a8a5869bf02ec105300`.
-Exactly seven bytes differ from the accepted BIN, all in the generated QMK
-version string (`v1.0.0-beta.1-2-g3ea63b` versus
-`v1.0.0-beta.1-5-g1929d0`). Code/data and normalized compiler flags matched.
-The verification build does not replace the accepted payload. Future commits
-or tags can change metadata again; byte-identical reproducibility is not claimed.
-
-The release includes expanded pinned dependency sources and recorded accepted
-compile-input hashes. See [source archive instructions](SOURCE_ARCHIVE.md) and
-[beta.2 provenance](BETA2_PROVENANCE.json). The original global generated
-`quantum/version.h` was overwritten by later validation builds; its current
-contents are not presented as the accepted Stage B header. Its generator and
-the accepted embedded version are provided. This does not change the packaged BIN.
+Released images and their acceptance are listed in
+[PROJECT_STATUS.md](PROJECT_STATUS.md). The beta.2 image was not rebuilt for its
+release; its provenance is in [BETA2_PROVENANCE.json](BETA2_PROVENANCE.json).
+Byte-identical reproducibility is not claimed: the embedded QMK version string
+comes from `git describe` and differs between commits.
 
 ## CI and reused approach
 
 [The workflow](../.github/workflows/k8-production.yml) uses one Ubuntu 24.04 job,
-pinned actions, Python/toolchain/package versions, required gitlinks, existing
-host regressions and this same wrapper. Its token has `contents: read` and is
-not persisted in checkout. CI uploads only fresh BIN/JSON/checksum artifacts;
-it does not tag, publish releases or qualify a new image on hardware.
-Local YAML/actionlint validation is not evidence that GitHub Actions has run.
+pinned actions, Python/toolchain/package versions, required gitlinks, the host
+tests and this same wrapper for both images. Its token has `contents: read` and
+is not persisted in checkout. CI uploads only fresh BIN/JSON/checksum artifacts;
+it does not tag, publish releases or qualify an image on hardware.
 
 The shared-entry-point, ELF debug exclusion and checksum pattern adapts
 [Goya's release script](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/keyboards/keychron/k8/release/build_all.sh)
 and [workflow](https://github.com/goyamamoto/KeychronK8-QMK/blob/705ea31b5534d5284b0ca2a595edabbaa296a6a9/.github/workflows/k8-ci.yml).
-This fork keeps its accepted legacy toolchain and one qualified ANSI target;
+This fork keeps its legacy toolchain and one supported ANSI target;
 it does not import the other project's multi-board matrix or container.
 
-## Historical beta.1 provenance
+## Historical provenance
+
+Beta.1 and beta.2 used the old staged make flags shown below; those flags no
+longer exist in the source tree.
+
+### Beta.1
 
 The published beta.1 packages the unchanged v0.7.1-alpha image. Its source and
 acceptance identifiers are retained in [PROVENANCE.json](PROVENANCE.json) and

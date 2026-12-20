@@ -52,6 +52,15 @@ corresponding-source archive is for building. Never flash a source archive.
 - RGB idle blanking with keypress wake (not MCU deep sleep).
 - USB host sleep turns the lighting off; a key press wakes a host that allows it.
 
+## Desktop utility
+
+[K8 Lighting](https://github.com/aoktyabrev/k8-lighting) is a Windows tray
+utility for this firmware (v1.0.0-beta.3 or later, USB cable, Windows 10/11
+x64). It keeps lighting profiles on the computer, shows the active input
+language (EN, RU, UA) on the keyboard, switches profiles per program and
+lights shortcut keys while Ctrl, Alt or Win is held. It works only with
+this firmware, not with the stock Keychron firmware.
+
 ## Everyday shortcuts
 
 | Action | Control |
